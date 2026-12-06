@@ -1,0 +1,17 @@
+{
+  "name": "rag-pilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Пилот RAG-платформы: загрузка документов, ответы только по документам со ссылками",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "pnpm --filter @rag/api dev",
+    "dev:worker": "pnpm --filter @rag/api dev:worker",
+    "dev:web": "pnpm --filter @rag/web dev",
+    "migrate": "pnpm --filter @rag/api migrate",
+    "eval": "pnpm --filter @rag/api eval",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

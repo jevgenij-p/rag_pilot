@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+# exFAT/сетевые диски не поддерживают симлинки — используем «плоский» node_modules
+nodeLinker: hoisted
+allowBuilds:
+  esbuild: true

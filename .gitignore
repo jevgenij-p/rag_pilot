@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/
+.env
+eval/results-*.csv
+*.log
+backups/
+*.tsbuildinfo
