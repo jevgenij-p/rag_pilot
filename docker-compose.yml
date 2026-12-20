@@ -58,7 +58,8 @@ services:
   embed:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8   # Apache 2.0
     restart: unless-stopped
-    command: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--auto-truncate"]   # BGE-M3: MIT
+    # --max-batch-tokens: по умолчанию 16384 — прогрев модели не помещается в 4 ГБ (OOM, exit 137)
+    command: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--max-batch-tokens", "4096", "--auto-truncate"]   # BGE-M3: MIT
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8081:80"]
     mem_limit: 4g
@@ -66,10 +67,12 @@ services:
   rerank:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
     restart: unless-stopped
-    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--auto-truncate"]                       # Apache 2.0
+    # Нет ONNX-весов -> бэкенд candle fp32, ~3,4 ГБ в простое: нужен лимит 5 ГБ и малый --max-batch-tokens.
+    # --max-client-batch-size 64: API отправляет все RETRIEVE_CANDIDATES (40) одним запросом, по умолчанию TEI принимает 32 (иначе HTTP 413)
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--max-client-batch-size", "64", "--max-batch-tokens", "2048", "--auto-truncate"]   # Apache 2.0
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8082:80"]
-    mem_limit: 4g
+    mem_limit: ${RERANK_MEM:-5g}
 
   api:
     profiles: [app]
