@@ -93,7 +93,29 @@ interface DoclingResponse {
   document?: { json_content?: DoclingJson };
 }
 
-/** Отправляет файл в Docling Serve и возвращает блоки. */
+interface DoclingTask {
+  task_id: string;
+  task_status: "pending" | "started" | "success" | "partial_success" | "failure" | "skipped";
+  error_message?: string | null;
+  failure?: { message?: string } | null;
+}
+
+/** Пауза между опросами статуса. Параметр ?wait= Docling Serve фактически игнорирует и отвечает
+ *  сразу — без паузы клиент шлёт сотни запросов в секунду. */
+const POLL_INTERVAL_MS = 2000;
+
+async function doclingFetch(path: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(`${config.DOCLING_URL}${path}`, init);
+  if (!res.ok) throw new Error(`Docling: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 500));
+  return res;
+}
+
+/**
+ * Отправляет файл в Docling Serve и возвращает блоки.
+ * Асинхронный API (задача -> опрос статуса -> результат): синхронный /v1/convert/file держит
+ * один HTTP-запрос на всё время конвертации, а fetch обрывает его через 300 с ожидания заголовков
+ * («fetch failed»), тогда как OCR скана на CPU идёт десятки минут.
+ */
 export async function parseWithDocling(filePath: string, fileName: string, fileType: FileType): Promise<ParsedDocument> {
   const form = new FormData();
   form.append("files", new Blob([await readFile(filePath)]), fileName);
@@ -103,13 +125,20 @@ export async function parseWithDocling(filePath: string, fileName: string, fileT
   form.append("table_mode", "accurate");
   for (const l of ocrLangs) form.append("ocr_lang", l);
 
-  const res = await fetch(`${config.DOCLING_URL}/v1/convert/file`, {
-    method: "POST",
-    body: form,
-    signal: AbortSignal.timeout(config.DOCLING_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`Docling: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 500));
-  const body = (await res.json()) as DoclingResponse;
+  let task = (await (await doclingFetch("/v1/convert/file/async", { method: "POST", body: form })).json()) as DoclingTask;
+  const deadline = Date.now() + config.DOCLING_TIMEOUT_MS;
+  while (task.task_status === "pending" || task.task_status === "started") {
+    if (Date.now() > deadline) {
+      throw new Error(`Docling: конвертация не завершилась за ${Math.round(config.DOCLING_TIMEOUT_MS / 60000)} мин (DOCLING_TIMEOUT_MS)`);
+    }
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
+    task = (await (await doclingFetch(`/v1/status/poll/${task.task_id}`)).json()) as DoclingTask;
+  }
+  if (task.task_status !== "success" && task.task_status !== "partial_success") {
+    const why = task.failure?.message ?? task.error_message ?? task.task_status;
+    throw new Error(`Docling не смог разобрать файл: ${why}`.slice(0, 500));
+  }
+  const body = (await (await doclingFetch(`/v1/result/${task.task_id}`)).json()) as DoclingResponse;
   if (body.status === "failure" || !body.document?.json_content) {
     throw new Error(`Docling не смог разобрать файл: ${JSON.stringify(body.errors ?? []).slice(0, 400)}`);
   }
