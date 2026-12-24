@@ -1,6 +1,6 @@
 import type { UiMessage } from "../types";
 
-const STAGE_TEXT = { rewrite: "Уточняю вопрос…", search: "Ищу в документах…", generate: "Формирую ответ…" };
+const STAGE_TEXT = { rewrite: "Refining the question…", search: "Searching documents…", generate: "Writing the answer…" };
 
 interface Props {
   m: UiMessage;
@@ -19,7 +19,7 @@ function AnswerText({ text, activeN, onCite, valid }: { text: string; activeN?: 
         const n = Number(m[1]);
         if (!valid.has(n)) return null;
         return (
-          <button key={i} className={n === activeN ? "cite active" : "cite"} onClick={() => onCite(n)} title="Показать источник">
+          <button key={i} className={n === activeN ? "cite active" : "cite"} onClick={() => onCite(n)} title="Show source">
             {n}
           </button>
         );
@@ -38,12 +38,12 @@ export function Message({ m, activeN, onCite }: Props) {
       <div className="msg-body">
         {m.status === "not_found" ? (
           <div className="notice notice-warn">
-            <strong>Не найдено в документах</strong>
+            <strong>Not found in the documents</strong>
             <div>{m.content}</div>
-            <div className="small muted">Переформулируйте вопрос или загрузите документ, где есть ответ.</div>
+            <div className="small muted">Rephrase the question or upload a document that contains the answer.</div>
           </div>
         ) : m.status === "error" ? (
-          <div className="notice notice-error"><strong>Ошибка</strong><div>{m.content}</div></div>
+          <div className="notice notice-error"><strong>Error</strong><div>{m.content}</div></div>
         ) : (
           <>
             {m.content ? <AnswerText text={m.content} activeN={activeN} onCite={onCite} valid={valid} /> : null}
@@ -60,7 +60,7 @@ export function Message({ m, activeN, onCite }: Props) {
                 </button>
               ) : null;
             })}
-            {m.latencyMs !== undefined && <span className="small muted">{(m.latencyMs / 1000).toFixed(1)} с</span>}
+            {m.latencyMs !== undefined && <span className="small muted">{(m.latencyMs / 1000).toFixed(1)} s</span>}
           </div>
         )}
       </div>

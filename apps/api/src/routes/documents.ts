@@ -10,7 +10,8 @@ import { pool, withTx } from "../db.js";
 import { detectFileType } from "../parsing/detect.js";
 import { absPath, removeOriginal, sha256File, storageRoot, storeOriginal } from "../storage.js";
 
-const DOC_COLUMNS = "id, file_name, file_type, mime, size_bytes, version, status, error, page_count, chunk_count, created_at, updated_at";
+const DOC_COLUMNS =
+  "id, file_name, file_type, mime, size_bytes, version, status, error, page_count, chunk_count, created_at, updated_at, indexing_started_at, index_ms";
 const IdParam = z.object({ id: z.string().uuid() });
 
 async function registerUpload(tmp: string, fileName: string) {

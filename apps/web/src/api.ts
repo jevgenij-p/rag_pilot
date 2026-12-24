@@ -18,11 +18,11 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { ...init, headers: headers(init.headers) });
   if (res.status === 401) {
     clearKey();
-    throw new AuthError("Неверный API-ключ");
+    throw new AuthError("Invalid API key");
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(body.message ?? `Ошибка ${res.status}`);
+    throw new Error(body.message ?? `Error ${res.status}`);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -60,7 +60,7 @@ export async function openOriginal(documentId: string, page?: number): Promise<v
   const res = await fetch(`/api/documents/${documentId}/file`, { headers: headers() });
   if (!res.ok) {
     win?.close();
-    throw new Error(`Не удалось открыть файл (${res.status})`);
+    throw new Error(`Could not open the file (${res.status})`);
   }
   const url = URL.createObjectURL(await res.blob());
   const target = page ? `${url}#page=${page}` : url;
@@ -83,11 +83,11 @@ export async function streamChat(body: { conversationId?: string; message: strin
   const res = await fetch("/api/chat", { ...json(body), headers: headers({ "content-type": "application/json" }), signal });
   if (res.status === 401) {
     clearKey();
-    throw new AuthError("Неверный API-ключ");
+    throw new AuthError("Invalid API key");
   }
   if (!res.ok || !res.body) {
     const b = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(b.message ?? `Ошибка ${res.status}`);
+    throw new Error(b.message ?? `Error ${res.status}`);
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";

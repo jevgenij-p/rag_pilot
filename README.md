@@ -49,7 +49,7 @@ docs/ui       скриншоты интерфейса
 |---|---|---|
 | GET | `/api/health` | состояние БД, Docling, TEI, модель LLM |
 | POST | `/api/documents` | загрузка файлов (multipart, поле `files`) |
-| GET | `/api/documents` | список документов и статусы индексации |
+| GET | `/api/documents` | список документов, статусы и длительность индексации |
 | GET | `/api/documents/:id` | карточка документа |
 | GET | `/api/documents/:id/file` | оригинал файла |
 | GET | `/api/documents/:id/chunks` | фрагменты документа с локаторами |

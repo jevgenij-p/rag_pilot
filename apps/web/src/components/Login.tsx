@@ -16,7 +16,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
       onLogin();
     } catch {
       clearKey();
-      setError("Ключ не подошёл. Проверьте API_KEY в файле .env.");
+      setError("Invalid key. Check API_KEY in the .env file.");
     } finally {
       setBusy(false);
     }
@@ -26,11 +26,11 @@ export function Login({ onLogin }: { onLogin: () => void }) {
     <div className="login">
       <form className="login-card" onSubmit={submit}>
         <div className="brand brand-lg"><span className="logo">R</span> RAG Pilot</div>
-        <p className="muted">Ответы только по загруженным документам — со ссылками на источник.</p>
-        <label htmlFor="key">API-ключ</label>
-        <input id="key" type="password" autoFocus value={key} onChange={(e) => setValue(e.target.value)} placeholder="Вставьте ключ доступа" />
+        <p className="muted">Answers only from your uploaded documents — with links to the source.</p>
+        <label htmlFor="key">API key</label>
+        <input id="key" type="password" autoFocus value={key} onChange={(e) => setValue(e.target.value)} placeholder="Paste your access key" />
         {error && <div className="form-error">{error}</div>}
-        <button className="btn btn-primary" disabled={!key.trim() || busy}>{busy ? "Проверка…" : "Войти"}</button>
+        <button className="btn btn-primary" disabled={!key.trim() || busy}>{busy ? "Checking…" : "Sign in"}</button>
       </form>
     </div>
   );
