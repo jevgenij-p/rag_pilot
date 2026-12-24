@@ -10,7 +10,7 @@ x-app-env: &app-env
   STORAGE_DIR: /data/storage
   MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
   DOCLING_URL: http://docling:5001
-  DOCLING_TIMEOUT_MS: ${DOCLING_TIMEOUT_MS:-600000}
+  DOCLING_TIMEOUT_MS: ${DOCLING_TIMEOUT_MS:-3600000}
   OCR_LANGS: ${OCR_LANGS:-}
   EMBED_URL: http://embed:80
   RERANK_URL: http://rerank:80
@@ -45,11 +45,32 @@ services:
       retries: 10
     mem_limit: 2g
 
+  # Однократно докачивает в том docling-cache модели EasyOCR, которых нет в образе (в нём только english/latin).
+  # Без cyrillic_g2 любой PDF при OCR_LANGS=ru падает: Docling HTTP 500 "Missing ... cyrillic_g2.pth and downloads disabled".
+  # EasyOCR и его модели — Apache 2.0.
+  docling-models:
+    image: quay.io/docling-project/docling-serve-cpu:latest
+    restart: "no"
+    volumes: [docling-cache:/opt/app-root/src/.cache]
+    entrypoint: ["python", "-c"]
+    command:
+      - |
+        import io, os, urllib.request, zipfile
+        d = "/opt/app-root/src/.cache/docling/models/EasyOcr"
+        os.makedirs(d, exist_ok=True)
+        for name, url in [("cyrillic_g2", "https://github.com/JaidedAI/EasyOCR/releases/download/v1.6.1/cyrillic_g2.zip")]:
+            if os.path.exists(f"{d}/{name}.pth"):
+                print(f"{name}: уже есть"); continue
+            zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=300).read())).extractall(d)
+            print(f"{name}: скачана")
+
   docling:
     image: quay.io/docling-project/docling-serve-cpu:latest   # MIT; закрепите версию после проверки
     restart: unless-stopped
+    depends_on:
+      docling-models: { condition: service_completed_successfully }
     environment:
-      DOCLING_SERVE_MAX_SYNC_WAIT: "600"
+      DOCLING_SERVE_MAX_SYNC_WAIT: "3600"   # секунд; не меньше DOCLING_TIMEOUT_MS/1000 (скан 200+ страниц на CPU — десятки минут)
       DOCLING_SERVE_ENABLE_UI: "false"
     volumes: [docling-cache:/opt/app-root/src/.cache]
     ports: ["127.0.0.1:5001:5001"]
@@ -58,7 +79,8 @@ services:
   embed:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8   # Apache 2.0
     restart: unless-stopped
-    command: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--auto-truncate"]   # BGE-M3: MIT
+    # --max-batch-tokens: по умолчанию 16384 — прогрев модели не помещается в 4 ГБ (OOM, exit 137)
+    command: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--max-batch-tokens", "4096", "--auto-truncate"]   # BGE-M3: MIT
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8081:80"]
     mem_limit: 4g
@@ -66,10 +88,12 @@ services:
   rerank:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
     restart: unless-stopped
-    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--auto-truncate"]                       # Apache 2.0
+    # Нет ONNX-весов -> бэкенд candle fp32, ~3,4 ГБ в простое: нужен лимит 5 ГБ и малый --max-batch-tokens.
+    # --max-client-batch-size 64: API отправляет все RETRIEVE_CANDIDATES (40) одним запросом, по умолчанию TEI принимает 32 (иначе HTTP 413)
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--max-client-batch-size", "64", "--max-batch-tokens", "2048", "--auto-truncate"]   # Apache 2.0
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8082:80"]
-    mem_limit: 4g
+    mem_limit: ${RERANK_MEM:-5g}
 
   api:
     profiles: [app]

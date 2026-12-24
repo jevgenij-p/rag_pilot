@@ -15,7 +15,7 @@ const Env = z.object({
   MAX_UPLOAD_MB: z.coerce.number().positive().default(50),
 
   DOCLING_URL: z.string().url().default("http://localhost:5001"),
-  DOCLING_TIMEOUT_MS: z.coerce.number().int().default(600_000),
+  DOCLING_TIMEOUT_MS: z.coerce.number().int().default(3_600_000),
   OCR_LANGS: z.string().default(""),
   EMBED_URL: z.string().url().default("http://localhost:8081"),
   RERANK_URL: z.string().url().default("http://localhost:8082"),
