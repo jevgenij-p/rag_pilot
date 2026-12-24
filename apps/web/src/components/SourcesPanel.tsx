@@ -30,8 +30,8 @@ export function SourcesPanel({ sources, citations, activeN, onSelect, onClose }:
   return (
     <aside className="sources">
       <div className="sources-head">
-        <strong>Источники</strong>
-        <button className="icon-btn" onClick={onClose} aria-label="Закрыть">×</button>
+        <strong>Sources</strong>
+        <button className="icon-btn" onClick={onClose} aria-label="Close">×</button>
       </div>
       {error && <div className="form-error">{error}</div>}
       {sources.map((s) => {
@@ -45,12 +45,12 @@ export function SourcesPanel({ sources, citations, activeN, onSelect, onClose }:
               <span className="fname" title={s.fileName}>{s.fileName}</span>
               {s.version > 1 && <span className="tag">v{s.version}</span>}
             </div>
-            <div className="loc">{formatLocator(s.locator) || "весь документ"}</div>
+            <div className="loc">{formatLocator(s.locator) || "whole document"}</div>
             {s.locator.section && <div className="loc small">§ {s.locator.section}</div>}
-            <div className="score" title={`Релевантность ${s.score}`}>
+            <div className="score" title={`Relevance ${s.score}`}>
               <div className="bar" style={{ width: `${Math.round(s.score * 100)}%` }} />
             </div>
-            {!cited.has(s.n) && <div className="small muted">найден, но не использован в ответе</div>}
+            {!cited.has(s.n) && <div className="small muted">retrieved but not cited in the answer</div>}
             {active && (
               <>
                 <div className="excerpt"><Highlighted text={s.text} quote={quote} /></div>
@@ -61,7 +61,7 @@ export function SourcesPanel({ sources, citations, activeN, onSelect, onClose }:
                     openOriginal(s.documentId, s.locator.page).catch((err) => setError(String(err.message ?? err)));
                   }}
                 >
-                  Открыть оригинал{s.locator.page ? ` (стр. ${s.locator.page})` : ""}
+                  Open original{s.locator.page ? ` (p. ${s.locator.page})` : ""}
                 </button>
               </>
             )}

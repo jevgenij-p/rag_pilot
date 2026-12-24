@@ -17,7 +17,7 @@ interface DocRow {
 /** Индексация одного документа: парсинг -> чанки -> эмбеддинги -> запись -> замена старой версии. */
 export async function ingestDocument(documentId: string, log: (m: string) => void = console.log): Promise<void> {
   const { rows } = await pool.query<DocRow>(
-    "UPDATE documents SET status='processing', error=NULL, updated_at=now() WHERE id=$1 AND status <> 'deleted' RETURNING id, doc_key, file_name, file_type, storage_path",
+    "UPDATE documents SET status='processing', error=NULL, indexing_started_at=now(), index_ms=NULL, updated_at=now() WHERE id=$1 AND status <> 'deleted' RETURNING id, doc_key, file_name, file_type, storage_path",
     [documentId],
   );
   const doc = rows[0];
@@ -44,7 +44,9 @@ export async function ingestDocument(documentId: string, log: (m: string) => voi
       );
     }
     await c.query(
-      "UPDATE documents SET status='ready', chunk_count=$2, page_count=$3, updated_at=now() WHERE id=$1",
+      // clock_timestamp(), а не now(): now() внутри транзакции — время её начала
+      `UPDATE documents SET status='ready', chunk_count=$2, page_count=$3, updated_at=now(),
+         index_ms=round(extract(epoch FROM clock_timestamp() - indexing_started_at) * 1000)::int WHERE id=$1`,
       [doc.id, chunks.length, parsed.pageCount ?? null],
     );
     // Предыдущие версии документа исключаются из поиска

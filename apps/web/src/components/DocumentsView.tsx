@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, openOriginal, type UploadItem } from "../api";
-import { fileIcon, formatSize } from "../locator";
+import { fileIcon, formatDuration, formatSize } from "../locator";
 import type { DocStatus, DocumentInfo } from "../types";
 
 const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.html,.htm,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp";
 const STATUS: Record<DocStatus, { text: string; cls: string }> = {
-  queued: { text: "В очереди", cls: "st-wait" },
-  processing: { text: "Индексация…", cls: "st-wait" },
-  ready: { text: "Готов", cls: "st-ok" },
-  failed: { text: "Ошибка", cls: "st-bad" },
-  superseded: { text: "Старая версия", cls: "st-muted" },
-  deleted: { text: "Удалён", cls: "st-muted" },
+  queued: { text: "Queued", cls: "st-wait" },
+  processing: { text: "Indexing…", cls: "st-wait" },
+  ready: { text: "Ready", cls: "st-ok" },
+  failed: { text: "Failed", cls: "st-bad" },
+  superseded: { text: "Old version", cls: "st-muted" },
+  deleted: { text: "Deleted", cls: "st-muted" },
 };
+
+/** Готов — длительность успешной индексации; в работе — сколько идёт сейчас (список обновляется каждые 3 с). */
+function indexTime(d: DocumentInfo) {
+  if (d.status === "processing" && d.indexing_started_at) {
+    return <span className="muted">{formatDuration(Date.now() - Date.parse(d.indexing_started_at))}…</span>;
+  }
+  return d.index_ms !== null ? formatDuration(d.index_ms) : "—";
+}
 
 export function DocumentsView() {
   const [docs, setDocs] = useState<DocumentInfo[]>([]);
@@ -52,12 +60,12 @@ export function DocumentsView() {
     <main className="docs">
       <header className="docs-head">
         <div>
-          <h2>Документы</h2>
+          <h2>Documents</h2>
           <div className="muted small">
-            Готово к поиску: {ready.length} · фрагментов: {ready.reduce((s, d) => s + d.chunk_count, 0)}
+            Ready for search: {ready.length} · chunks: {ready.reduce((s, d) => s + d.chunk_count, 0)}
           </div>
         </div>
-        <input className="search" placeholder="Фильтр по имени…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className="search" placeholder="Filter by name…" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </header>
 
       <div
@@ -76,15 +84,15 @@ export function DocumentsView() {
       >
         <input ref={input} type="file" multiple accept={ACCEPT} hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
         <div className="drop-icon">⬆</div>
-        <div><strong>{uploading ? "Загрузка…" : "Перетащите файлы сюда или нажмите для выбора"}</strong></div>
-        <div className="small muted">PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, HTML, изображения (OCR) · любой язык</div>
+        <div><strong>{uploading ? "Uploading…" : "Drop files here or click to browse"}</strong></div>
+        <div className="small muted">PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, HTML, images (OCR) · any language</div>
       </div>
 
       {report.length > 0 && (
         <ul className="report">
           {report.map((r, i) => (
             <li key={i} className={r.error ? "st-bad" : r.duplicate ? "st-muted" : "st-ok"}>
-              {r.fileName}: {r.error ?? (r.duplicate ? "уже загружен (дубликат)" : "принят, индексируется")}
+              {r.fileName}: {r.error ?? (r.duplicate ? "already uploaded (duplicate)" : "accepted, indexing")}
             </li>
           ))}
         </ul>
@@ -92,7 +100,10 @@ export function DocumentsView() {
 
       <table className="table">
         <thead>
-          <tr><th>Документ</th><th>Версия</th><th>Статус</th><th>Фрагменты</th><th>Размер</th><th>Загружен</th><th /></tr>
+          <tr>
+            <th>Document</th><th title="Version">Ver.</th><th>Status</th><th>Chunks</th><th>Size</th>
+            <th title="Indexing time of the last successful run">Indexed in</th><th>Uploaded</th><th />
+          </tr>
         </thead>
         <tbody>
           {shown.map((d) => (
@@ -105,22 +116,23 @@ export function DocumentsView() {
               <td>v{d.version}</td>
               <td><span className={`status ${STATUS[d.status].cls}`}>{STATUS[d.status].text}</span></td>
               <td>{d.chunk_count || "—"}</td>
-              <td>{formatSize(d.size_bytes)}</td>
-              <td>{new Date(d.created_at).toLocaleString("ru-RU")}</td>
+              <td className="nowrap">{formatSize(d.size_bytes)}</td>
+              <td className="nowrap">{indexTime(d)}</td>
+              <td className="nowrap">{new Date(d.created_at).toLocaleString("en-GB")}</td>
               <td className="actions">
                 {(d.status === "ready" || d.status === "failed") && (
-                  <button className="icon-btn" title="Переиндексировать" onClick={() => api.reindex(d.id).then(load)}>↻</button>
+                  <button className="icon-btn" title="Reindex" onClick={() => api.reindex(d.id).then(load)}>↻</button>
                 )}
                 <button
                   className="icon-btn"
-                  title="Удалить"
-                  onClick={() => confirm(`Удалить «${d.file_name}» и все его фрагменты?`) && api.deleteDocument(d.id).then(load)}
+                  title="Delete"
+                  onClick={() => confirm(`Delete “${d.file_name}” and all its chunks?`) && api.deleteDocument(d.id).then(load)}
                 >🗑</button>
               </td>
             </tr>
           ))}
           {!shown.length && (
-            <tr><td colSpan={7} className="muted center">Документов нет — загрузите первые файлы.</td></tr>
+            <tr><td colSpan={8} className="muted center">No documents yet — upload your first files.</td></tr>
           )}
         </tbody>
       </table>

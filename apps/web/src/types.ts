@@ -19,6 +19,8 @@ export interface DocumentInfo {
   id: string; file_name: string; file_type: string; mime: string | null; size_bytes: number;
   version: number; status: DocStatus; error: string | null; page_count: number | null;
   chunk_count: number; created_at: string; updated_at: string;
+  /** Начало последней попытки индексации и длительность последней успешной (мс). */
+  indexing_started_at: string | null; index_ms: number | null;
 }
 export interface Conversation { id: string; title: string; created_at: string; updated_at: string }
 export interface StoredMessage {

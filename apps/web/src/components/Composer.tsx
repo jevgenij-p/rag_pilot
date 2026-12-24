@@ -14,7 +14,7 @@ export function Composer({ busy, onSend, onStop }: { busy: boolean; onSend: (t: 
         <textarea
           rows={1}
           value={text}
-          placeholder="Задайте вопрос по документам…  (Enter — отправить, Shift+Enter — новая строка)"
+          placeholder="Ask a question about your documents…  (Enter to send, Shift+Enter for a new line)"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -24,12 +24,12 @@ export function Composer({ busy, onSend, onStop }: { busy: boolean; onSend: (t: 
           }}
         />
         {busy ? (
-          <button className="btn btn-secondary" onClick={onStop}>Стоп</button>
+          <button className="btn btn-secondary" onClick={onStop}>Stop</button>
         ) : (
-          <button className="btn btn-primary" onClick={submit} disabled={!text.trim()}>Отправить</button>
+          <button className="btn btn-primary" onClick={submit} disabled={!text.trim()}>Send</button>
         )}
       </div>
-      <div className="small muted center">Ответы основаны только на загруженных документах. Проверяйте важные факты по ссылкам.</div>
+      <div className="small muted center">Answers are based only on the uploaded documents. Check important facts against the sources.</div>
     </div>
   );
 }

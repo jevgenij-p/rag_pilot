@@ -12,8 +12,8 @@ interface Props {
 }
 
 const EXAMPLES = [
-  "Какой срок поставки указан в договоре?",
-  "Перечисли основные обязанности сторон",
+  "What delivery deadline does the contract specify?",
+  "List the main obligations of the parties",
   "What penalties apply for late payment?",
 ];
 
@@ -81,7 +81,7 @@ export function ChatView({ conversationId, onConversationCreated, onGoToDocument
       );
     } catch (e) {
       if (e instanceof AuthError) location.reload();
-      const msg = ac.signal.aborted ? "Запрос остановлен" : e instanceof Error ? e.message : String(e);
+      const msg = ac.signal.aborted ? "Request stopped" : e instanceof Error ? e.message : String(e);
       patchLast((m) => ({ ...m, pending: false, status: "error", content: msg }));
     } finally {
       setBusy(false);
@@ -97,17 +97,17 @@ export function ChatView({ conversationId, onConversationCreated, onGoToDocument
         <div className="messages">
           {!messages.length && (
             <div className="empty">
-              <h1>Спросите о ваших документах</h1>
+              <h1>Ask about your documents</h1>
               <p className="muted">
-                Ответ строится только по загруженным файлам и содержит ссылки на документ и его часть.
-                Если ответа нет — система честно скажет «не найдено».
+                Answers are built only from the uploaded files and link to the document and the exact part.
+                If the answer isn’t there, the system will honestly say “not found”.
               </p>
               <div className="examples">
                 {EXAMPLES.map((e) => (
                   <button key={e} className="example" onClick={() => send(e)}>{e}</button>
                 ))}
               </div>
-              <button className="link" onClick={onGoToDocuments}>Загрузить документы →</button>
+              <button className="link" onClick={onGoToDocuments}>Upload documents →</button>
             </div>
           )}
           {messages.map((m) => (

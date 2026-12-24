@@ -20,34 +20,34 @@ export function Sidebar(p: Props) {
   return (
     <aside className="sidebar">
       <div className="brand"><span className="logo">R</span> RAG Pilot</div>
-      <button className="btn btn-primary btn-block" onClick={p.onNew}>+ Новый диалог</button>
+      <button className="btn btn-primary btn-block" onClick={p.onNew}>+ New chat</button>
       <nav className="tabs">
-        <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}>💬 Чат</button>
-        <button className={p.view === "documents" ? "tab active" : "tab"} onClick={() => p.onView("documents")}>📄 Документы</button>
+        <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}>💬 Chat</button>
+        <button className={p.view === "documents" ? "tab active" : "tab"} onClick={() => p.onView("documents")}>📄 Documents</button>
       </nav>
-      <div className="section-title">История</div>
+      <div className="section-title">History</div>
       <ul className="conv-list">
         {p.conversations.map((c) => (
           <li key={c.id} className={c.id === p.activeId ? "conv active" : "conv"} onClick={() => p.onSelect(c.id)} title={c.title}>
             <span className="conv-title">{c.title}</span>
             <button
               className="icon-btn"
-              aria-label="Удалить диалог"
+              aria-label="Delete chat"
               onClick={(e) => {
                 e.stopPropagation();
-                if (confirm("Удалить диалог?")) p.onDelete(c.id);
+                if (confirm("Delete this chat?")) p.onDelete(c.id);
               }}
             >×</button>
           </li>
         ))}
-        {!p.conversations.length && <li className="muted small">Диалогов пока нет</li>}
+        {!p.conversations.length && <li className="muted small">No chats yet</li>}
       </ul>
       <div className="sidebar-footer">
-        <div className="health" title={down.length ? `Недоступно: ${down.join(", ")}` : "Все сервисы работают"}>
+        <div className="health" title={down.length ? `Unavailable: ${down.join(", ")}` : "All services are up"}>
           <span className={down.length ? "dot dot-bad" : "dot dot-ok"} />
-          {down.length ? `Недоступно: ${down.join(", ")}` : p.health?.llm.model}
+          {down.length ? `Unavailable: ${down.join(", ")}` : p.health?.llm.model}
         </div>
-        <button className="link" onClick={p.onLogout}>Выйти</button>
+        <button className="link" onClick={p.onLogout}>Sign out</button>
       </div>
     </aside>
   );

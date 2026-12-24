@@ -133,7 +133,8 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
 .table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .actions { white-space: nowrap; text-align: right; }
-.status { font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.table th, .nowrap { white-space: nowrap; }
+.status { white-space: nowrap; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
 .st-ok { color: var(--ok); }
 .st-wait { color: var(--warn); }
 .st-bad { color: var(--bad); }
