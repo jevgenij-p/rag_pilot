@@ -93,6 +93,9 @@ interface DoclingResponse {
   document?: { json_content?: DoclingJson };
 }
 
+/** Параметры конвертации Docling (показываются на странице Settings). */
+export const DOCLING_OPTIONS = { doOcr: true, tableMode: "accurate" } as const;
+
 interface DoclingTask {
   task_id: string;
   task_status: "pending" | "started" | "success" | "partial_success" | "failure" | "skipped";
@@ -121,8 +124,8 @@ export async function parseWithDocling(filePath: string, fileName: string, fileT
   form.append("files", new Blob([await readFile(filePath)]), fileName);
   form.append("to_formats", "json");
   form.append("image_export_mode", "placeholder");
-  form.append("do_ocr", "true");
-  form.append("table_mode", "accurate");
+  form.append("do_ocr", String(DOCLING_OPTIONS.doOcr));
+  form.append("table_mode", DOCLING_OPTIONS.tableMode);
   for (const l of ocrLangs) form.append("ocr_lang", l);
 
   let task = (await (await doclingFetch("/v1/convert/file/async", { method: "POST", body: form })).json()) as DoclingTask;

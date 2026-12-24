@@ -37,3 +37,20 @@ export interface Health {
   ok: boolean; db: boolean; docling: boolean; embed: boolean; rerank: boolean;
   llm: { provider: string; model: string };
 }
+export type SettingValue = string | number | boolean | null;
+export interface TeiInfo {
+  model_id: string; model_dtype: string; max_input_length: number; max_batch_tokens: number;
+  max_batch_requests: number | null; max_client_batch_size: number; auto_truncate: boolean; version: string;
+}
+export interface SettingsWarning {
+  code: "rerank_client_batch" | "embed_client_batch" | "hnsw_ef_search" | "chunk_vs_rerank_input"
+    | "chunk_vs_embed_input" | "top_n_vs_candidates" | "overlap_vs_chunk";
+  key: string; value: number; limit: number;
+}
+export interface SettingsResponse {
+  startedAt: string;
+  values: Record<string, SettingValue>;
+  defaults: Record<string, SettingValue>;
+  services: { embed: TeiInfo | null; rerank: TeiInfo | null; docling: Record<string, string> | null; hnswEfSearch: number | null };
+  warnings: SettingsWarning[];
+}

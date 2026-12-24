@@ -4,7 +4,7 @@ const bool = z
   .enum(["true", "false", "1", "0"])
   .transform((v) => v === "true" || v === "1");
 
-const Env = z.object({
+export const Env = z.object({
   NODE_ENV: z.string().default("development"),
   API_HOST: z.string().default("0.0.0.0"),
   API_PORT: z.coerce.number().int().default(8080),

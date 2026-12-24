@@ -3,15 +3,17 @@ import { api, clearKey, getKey } from "./api";
 import { ChatView } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
 import { Login } from "./components/Login";
+import { SettingsView } from "./components/SettingsView";
 import { Sidebar } from "./components/Sidebar";
 import type { Conversation, Health } from "./types";
 
-export type View = "chat" | "documents";
+export type View = "chat" | "documents" | "settings";
 
-/** Адрес в строке браузера: #/documents или #/c/<id диалога> — ссылками можно делиться. */
+/** Адрес в строке браузера: #/documents, #/settings или #/c/<id диалога> — ссылками можно делиться. */
 function readHash(): { view: View; id?: string } {
   const h = location.hash;
   if (h.startsWith("#/documents")) return { view: "documents" };
+  if (h.startsWith("#/settings")) return { view: "settings" };
   const m = /^#\/c\/([0-9a-f-]{36})/.exec(h);
   return { view: "chat", id: m?.[1] };
 }
@@ -24,7 +26,7 @@ export function App() {
   const [conversationId, setConversationId] = useState<string | undefined>(initial.id);
 
   useEffect(() => {
-    const target = view === "documents" ? "#/documents" : conversationId ? `#/c/${conversationId}` : "#/";
+    const target = view !== "chat" ? `#/${view}` : conversationId ? `#/c/${conversationId}` : "#/";
     if (location.hash !== target) history.replaceState(null, "", target);
   }, [view, conversationId]);
   const [health, setHealth] = useState<Health | null>(null);
@@ -80,8 +82,10 @@ export function App() {
           }}
           onGoToDocuments={() => setView("documents")}
         />
-      ) : (
+      ) : view === "documents" ? (
         <DocumentsView />
+      ) : (
+        <SettingsView />
       )}
     </div>
   );

@@ -20,6 +20,10 @@ export function toOrTsQuery(q: string): string | null {
   return words.length ? [...new Set(words)].join(" | ") : null;
 }
 
+/** Константы гибридного поиска (показываются на странице Settings). Словарь полнотекстового поиска
+ *  должен совпадать с колонкой chunks.tsv в db/migrations/001_init.sql. */
+export const RETRIEVAL_CONSTANTS = { rrfK: 60, tsConfig: "simple" } as const;
+
 const HYBRID_SQL = `
 WITH vec AS (
   SELECT c.id, row_number() OVER (ORDER BY c.embedding <=> $1::vector) AS r
@@ -31,13 +35,13 @@ kw AS (
   SELECT c.id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, q) DESC) AS r
   FROM chunks c
   JOIN documents d ON d.id = c.document_id AND d.status = 'ready',
-  to_tsquery('simple', coalesce($3, '')) q
+  to_tsquery('${RETRIEVAL_CONSTANTS.tsConfig}', coalesce($3, '')) q
   WHERE $3 IS NOT NULL AND c.tsv @@ q
   ORDER BY ts_rank_cd(c.tsv, q) DESC
   LIMIT $2
 ),
 fused AS (
-  SELECT id, sum(1.0 / (60 + r)) AS rrf
+  SELECT id, sum(1.0 / (${RETRIEVAL_CONSTANTS.rrfK} + r)) AS rrf
   FROM (SELECT * FROM vec UNION ALL SELECT * FROM kw) u
   GROUP BY id
 )

@@ -71,3 +71,48 @@ export interface AnswerResult {
   model?: string;
   latencyMs: number;
 }
+
+/** Значение настройки на странице Settings. */
+export type SettingValue = string | number | boolean | null;
+
+/** Фактические параметры контейнера TEI (GET /info). */
+export interface TeiInfo {
+  model_id: string;
+  model_dtype: string;
+  max_input_length: number;
+  max_batch_tokens: number;
+  max_batch_requests: number | null;
+  max_client_batch_size: number;
+  auto_truncate: boolean;
+  version: string;
+}
+
+/** Несовместимое сочетание настроек: value параметра key превышает limit. */
+export interface SettingsWarning {
+  code:
+    | "rerank_client_batch" // RETRIEVE_CANDIDATES > rerank max_client_batch_size -> HTTP 413 на каждый вопрос
+    | "embed_client_batch" // EMBED_BATCH > embed max_client_batch_size -> HTTP 413 при индексации
+    | "hnsw_ef_search" // RETRIEVE_CANDIDATES > hnsw.ef_search -> векторная часть отдаёт не больше ef_search
+    | "chunk_vs_rerank_input" // CHUNK_MAX_TOKENS > rerank max_input_length -> фрагменты обрезаются
+    | "chunk_vs_embed_input" // CHUNK_MAX_TOKENS > embed max_input_length -> фрагменты обрезаются
+    | "top_n_vs_candidates" // RERANK_TOP_N > RETRIEVE_CANDIDATES -> TOP_N фактически = RETRIEVE_CANDIDATES
+    | "overlap_vs_chunk"; // CHUNK_OVERLAP_TOKENS >= CHUNK_MAX_TOKENS
+  key: string;
+  value: number;
+  limit: number;
+}
+
+/** GET /api/settings — только чтение; секретов (ключи, пароли, DATABASE_URL) нет. */
+export interface SettingsResponse {
+  /** Значения процесса API на момент его запуска (worker читает .env при своём старте). */
+  startedAt: string;
+  values: Record<string, SettingValue>;
+  defaults: Record<string, SettingValue>;
+  services: {
+    embed: TeiInfo | null;
+    rerank: TeiInfo | null;
+    docling: Record<string, string> | null;
+    hnswEfSearch: number | null;
+  };
+  warnings: SettingsWarning[];
+}
