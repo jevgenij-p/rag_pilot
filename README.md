@@ -7,7 +7,8 @@
 - Генерация ответа — внешняя LLM по API (Claude по умолчанию; поддерживается любой OpenAI-совместимый API).
 - Разработка на ноутбуке ASUS ZenBook UX425EA, эксплуатация на сервере MINISFORUM MS-A2 (оба — Ubuntu 26.04).
 
-Документы проекта (Word): `../RAG_Pilot_План.docx`, `../RAG_Pilot_Архитектура.docx`, `../RAG_Pilot_Руководство.docx`.
+Документы проекта (Word): `docs/RAG_Pilot_План.docx`, `docs/RAG_Pilot_Архитектура.docx`, `docs/RAG_Pilot_Руководство.docx`.
+Параметры индексации и поиска (влияние на качество и скорость): [`docs/configuration.md`](docs/configuration.md).
 
 ## Быстрый старт (ноутбук)
 ```bash
@@ -32,6 +33,7 @@ db/migrations схема PostgreSQL (pgvector + полнотекстовый и�
 eval/         тестовые вопросы и результаты оценки
 scripts/      установка, бэкап/восстановление, перенос на сервер, smoke-test
 .claude/      Skills для Claude Code; CLAUDE.md — правила проекта
+docs/         документы проекта (Word), справочник параметров configuration.md
 docs/ui       скриншоты интерфейса
 ```
 
