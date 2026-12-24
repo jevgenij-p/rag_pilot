@@ -24,6 +24,7 @@ export function Sidebar(p: Props) {
       <nav className="tabs">
         <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}>💬 Chat</button>
         <button className={p.view === "documents" ? "tab active" : "tab"} onClick={() => p.onView("documents")}>📄 Documents</button>
+        <button className={p.view === "settings" ? "tab active" : "tab"} onClick={() => p.onView("settings")}>⚙️ Settings</button>
       </nav>
       <div className="section-title">History</div>
       <ul className="conv-list">

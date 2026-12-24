@@ -55,8 +55,8 @@ input, textarea { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: #fff; padding: 4px 6px; }
 .brand-lg { font-size: 22px; color: var(--text); }
 .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; }
-.tabs { display: flex; gap: 4px; }
-.tab { flex: 1; white-space: nowrap; font-size: 14px; background: transparent; border: none; color: var(--sidebar-text); padding: 8px; border-radius: 8px; }
+.tabs { display: flex; flex-direction: column; gap: 2px; }
+.tab { text-align: left; white-space: nowrap; font-size: 14px; background: transparent; border: none; color: var(--sidebar-text); padding: 8px; border-radius: 8px; }
 .tab.active, .tab:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .section-title { text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; opacity: 0.6; padding: 4px 6px 0; }
 .conv-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
@@ -133,6 +133,10 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
 .table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .actions { white-space: nowrap; text-align: right; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.settings-section { display: grid; gap: 8px; }
+.settings-section h3 { margin: 6px 0 0; font-size: 16px; }
+.table-fixed { table-layout: fixed; }
 .table th, .nowrap { white-space: nowrap; }
 .status { white-space: nowrap; font-size: 12.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
 .st-ok { color: var(--ok); }

@@ -62,6 +62,7 @@ docs/ui       скриншоты интерфейса
 | POST | `/api/chat` | вопрос в диалоге, потоковый ответ (SSE) |
 | GET | `/api/conversations`, `/api/conversations/:id/messages` | история чата |
 | DELETE | `/api/conversations/:id` | удаление диалога |
+| GET | `/api/settings` | текущие настройки индексации и поиска (только чтение, без секретов), параметры TEI и Docling, предупреждения о несовместимых значениях |
 
 Пример:
 ```bash

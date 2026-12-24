@@ -1,5 +1,8 @@
 import { config } from "../config.js";
 
+/** Таймаут одного вызова TEI embed/rerank (мс). */
+export const TEI_TIMEOUT_MS = 120_000;
+
 /** Клиент Hugging Face Text Embeddings Inference: эмбеддинги BGE-M3. */
 export async function embed(texts: string[]): Promise<number[][]> {
   const out: number[][] = [];
@@ -9,7 +12,7 @@ export async function embed(texts: string[]): Promise<number[][]> {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ inputs: batch, normalize: true, truncate: true }),
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(TEI_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`TEI embed: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
     out.push(...((await res.json()) as number[][]));
@@ -29,7 +32,7 @@ export async function rerank(query: string, texts: string[]): Promise<RerankHit[
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ query, texts, truncate: true, raw_scores: false, return_text: false }),
-    signal: AbortSignal.timeout(120_000),
+    signal: AbortSignal.timeout(TEI_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`TEI rerank: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
   return ((await res.json()) as RerankHit[]).sort((a, b) => b.score - a.score);

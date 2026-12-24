@@ -1,4 +1,4 @@
-import type { AnswerResult, Conversation, DocumentInfo, Health, Source, Stage, StoredMessage } from "./types";
+import type { AnswerResult, Conversation, DocumentInfo, Health, SettingsResponse, Source, Stage, StoredMessage } from "./types";
 
 const KEY = "rag.apiKey";
 export const getKey = () => localStorage.getItem(KEY);
@@ -52,6 +52,7 @@ export const api = {
   messages: (id: string) => req<{ items: StoredMessage[] }>(`/api/conversations/${id}/messages`).then((r) => r.items),
   deleteConversation: (id: string) => req<void>(`/api/conversations/${id}`, { method: "DELETE" }),
   query: (question: string) => req<AnswerResult>("/api/query", json({ question })),
+  settings: () => req<SettingsResponse>("/api/settings"),
 };
 
 /** Открывает оригинал в новой вкладке (ключ передаётся заголовком, не в URL). */

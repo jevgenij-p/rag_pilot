@@ -8,6 +8,7 @@ import { migrate } from "./migrate.js";
 import { teiHealthy } from "./rag/tei.js";
 import { chatRoutes } from "./routes/chat.js";
 import { documentRoutes } from "./routes/documents.js";
+import { settingsRoutes } from "./routes/settings.js";
 
 const app = Fastify({ logger: { level: config.NODE_ENV === "production" ? "info" : "debug" }, bodyLimit: 1024 * 1024 });
 
@@ -34,6 +35,7 @@ app.get("/api/health", async () => {
 
 await app.register(documentRoutes);
 await app.register(chatRoutes);
+await app.register(settingsRoutes);
 
 await migrate();
 await app.listen({ host: config.API_HOST, port: config.API_PORT });

@@ -21,7 +21,9 @@ const messages = [
 ];
 const doc = (id, file_name, status, chunk_count, size_bytes, version = 1, error = null) => ({
   id, file_name, file_type: file_name.split(".").pop(), mime: null, size_bytes, version, status, error, page_count: null, chunk_count,
-  created_at: "2026-12-05T15:20:00Z", updated_at: "2026-12-05T15:21:00Z" });
+  created_at: "2026-12-05T15:20:00Z", updated_at: "2026-12-05T15:21:00Z",
+  indexing_started_at: status === "processing" ? new Date(Date.now() - 95_000).toISOString() : null,
+  index_ms: status === "ready" ? chunk_count * 1400 : null });
 const documents = [
   doc("d1", "Договор_поставки_2026.docx", "ready", 48, 182_000, 3),
   doc("d2", "Реестр_платежей.xlsx", "ready", 120, 96_000),
@@ -29,6 +31,26 @@ const documents = [
   doc("d4", "Регламент_закупок.pdf", "processing", 0, 3_400_000),
   doc("d5", "Скан_акта_сверки.jpg", "failed", 0, 850_000, 1, "В документе не найден текст (возможно, скан низкого качества)"),
 ];
+
+const tei = (model_id, max_input_length, max_batch_tokens, max_client_batch_size) => ({
+  model_id, model_dtype: "float32", max_input_length, max_batch_tokens, max_batch_requests: 4, max_client_batch_size, auto_truncate: true, version: "1.8.3" });
+const defaults = {
+  OCR_LANGS: "", CHUNK_MAX_TOKENS: 450, CHUNK_OVERLAP_TOKENS: 60, EMBED_BATCH: 16, DOCLING_TIMEOUT_MS: 3600000, MAX_UPLOAD_MB: 50,
+  WORKER_POLL_MS: 2000, RETRIEVE_CANDIDATES: 40, RERANK_TOP_N: 6, MIN_RERANK_SCORE: 0.2, STRICT_CITATIONS: true, QUERY_REWRITE: true,
+  LLM_PROVIDER: "anthropic", LLM_MODEL: "claude-opus-5-5", LLM_EFFORT: "low", LLM_MAX_TOKENS: 8000, OPENAI_BASE_URL_SET: false,
+  DOCLING_DO_OCR: true, DOCLING_TABLE_MODE: "accurate", RRF_K: 60, FULLTEXT_CONFIG: "simple", TEI_TIMEOUT_MS: 120000 };
+// Предупреждение для демонстрации: кандидатов больше, чем принимает rerank за один запрос
+const settings = {
+  startedAt: "2026-12-06T09:00:00Z",
+  values: { ...defaults, OCR_LANGS: "ru,en", RETRIEVE_CANDIDATES: 80 },
+  defaults,
+  services: { embed: tei("BAAI/bge-m3", 4096, 4096, 32), rerank: tei("BAAI/bge-reranker-v2-m3", 2048, 2048, 64),
+    docling: { "docling-serve": "1.43.0", docling: "2.159.0" }, hnswEfSearch: 40 },
+  warnings: [
+    { code: "rerank_client_batch", key: "RETRIEVE_CANDIDATES", value: 80, limit: 64 },
+    { code: "hnsw_ef_search", key: "RETRIEVE_CANDIDATES", value: 80, limit: 40 },
+  ],
+};
 
 const json = (res, code, body) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
 
@@ -46,6 +68,7 @@ http.createServer(async (req, res) => {
     { id: "a0000000-0000-4000-8000-000000000003", title: "Who signs purchase orders?", created_at: "", updated_at: "" } ] });
   if (p.startsWith("/api/conversations/") && p.endsWith("/messages")) return json(res, 200, { items: p.includes(CONV) ? messages : [] });
   if (p === "/api/documents" && req.method === "GET") return json(res, 200, { items: documents });
+  if (p === "/api/settings") return json(res, 200, settings);
   if (p === "/api/chat" && req.method === "POST") {
     res.writeHead(200, { "content-type": "text/event-stream" });
     const send = (e, d) => res.write(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`);
