@@ -11,9 +11,9 @@ description: Перенос RAG Pilot с ноутбука разработки �
 ## Первичная установка
 1. На сервере: `bash scripts/setup-ubuntu.sh` (Docker, Node, pnpm) — скрипт копируется первым rsync или вручную.
 2. Перед запуском проверить gate-пункты профиля сервера: Docker/Compose работают, есть свободное место (`df -h`), бэкап-диск/папка определены.
-3. На сервере создать `~/rag-pilot/.env` из `.env.example`: **новые** `API_KEY` и `POSTGRES_PASSWORD`, `NODE_ENV=production`, ключ LLM. Для сервера можно `DOCLING_MEM=12g`, `RETRIEVE_CANDIDATES=60`.
+3. На сервере создать `~/rag-pilot/.env` из `.env.example`: **новые** `API_KEY` и `POSTGRES_PASSWORD`, `NODE_ENV=production`, ключ LLM. Для сервера можно `DOCLING_MEM=12g`, `RETRIEVE_CANDIDATES=20…40` (не больше 64 — `--max-client-batch-size` rerank, иначе HTTP 413; выше 40 векторная часть почти ничего не добавляет из-за `hnsw.ef_search=40`). Подробности — `docs/configuration.md`.
 4. С ноутбука: `SERVER=user@host bash scripts/deploy-to-server.sh` (код) или с `--with-data` (код + документы + индекс).
-5. Проверка: `bash scripts/smoke-test.sh http://<server>:8088`, затем `pnpm eval` против сервера (через `DATABASE_URL`/туннель) или ручные вопросы из `eval/questions.csv`.
+5. Проверка: страница Settings (`http://<server>:8088/#/settings`) без предупреждений, `bash scripts/smoke-test.sh http://<server>:8088`, затем `pnpm eval` против сервера (через `DATABASE_URL`/туннель) или ручные вопросы из `eval/questions.csv`.
 
 ## Обновление версии
 `git pull`/rsync → `docker compose --profile app up -d --build` → миграции применяются при старте api автоматически → smoke-test.

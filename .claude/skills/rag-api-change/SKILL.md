@@ -8,8 +8,10 @@ description: Добавление или изменение эндпоинта R
 1. Маршруты — `apps/api/src/routes/*.ts`. Входные данные валидировать zod-схемой (`Schema.parse(req.body|params|query)`); ошибки zod глобальный обработчик превращает в 400.
 2. Все `/api/*`, кроме `/api/health`, защищены API-ключом (хук в `server.ts`). Новых открытых маршрутов не делать без согласия владельца.
 3. SQL только параметризованный (`$1, $2`), никакой конкатенации пользовательского ввода. Изменение схемы — новый файл `db/migrations/NNN_name.sql`.
-4. Общие типы ответа — `apps/api/src/types.ts`; **зеркально обновить** `apps/web/src/types.ts` и, если нужно, клиент `apps/web/src/api.ts`.
+4. Общие типы ответа — `apps/api/src/types.ts`; **зеркально обновить** `apps/web/src/types.ts`, клиент `apps/web/src/api.ts` (если нужно) и мок `apps/web/mock/mock-api.mjs`, чтобы интерфейс работал в режиме `pnpm --filter @rag/web mock`.
+   Сообщения об ошибках и тексты интерфейса — на английском.
 5. Потоковые ответы — только SSE в формате `event: <name>\ndata: <json>\n\n` (см. `routes/chat.ts`); nginx уже настроен без буферизации для `/api/`.
 6. Обновить таблицу API в `README.md` (метод, путь, назначение).
+   Если `/api/settings` должен показывать новый параметр — добавить его в `ENV_SETTING_KEYS` (`apps/api/src/settings.ts`; только несекретные) или в `CODE_SETTINGS`, при конфликте с лимитами сервисов — правило в `settingsWarnings` с тестом в `test/settings.test.ts`.
 7. Проверка: `pnpm typecheck && pnpm test`, ручной вызов `curl -H "Authorization: Bearer $API_KEY" ...`.
 8. Если меняется формат ответа `/api/query` — это внешний контракт для интеграций: сохранять обратную совместимость (новые поля добавлять, старые не удалять).
