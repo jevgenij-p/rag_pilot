@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="RAG Pilot loading animation">
+  <defs>
+    <linearGradient id="rp-load-wt" x1="10" y1="24" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="rp-load-wb" x1="32" y1="32" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <radialGradient id="rp-load-glow" cx="26.5" cy="37.5" r="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .rp-wing {
+      animation: rp-glide 2s ease-in-out infinite;
+    }
+    .rp-n1 { animation: rp-pulse 1.5s ease-in-out infinite 0s; transform-origin: 12px 52px; }
+    .rp-n2 { animation: rp-pulse 1.5s ease-in-out infinite 0.22s; transform-origin: 12.5px 39.5px; }
+    .rp-n3 { animation: rp-pulse 1.5s ease-in-out infinite 0.44s; transform-origin: 24.5px 51.5px; }
+    .rp-core { animation: rp-core-pulse 1.5s ease-in-out infinite 0.65s; transform-origin: 26.5px 37.5px; }
+    @keyframes rp-glide {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(2.2px, -2.2px); }
+    }
+    @keyframes rp-pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      45% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes rp-core-pulse {
+      0%, 100% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rp-wing, .rp-n1, .rp-n2, .rp-n3, .rp-core { animation: none; }
+    }
+  </style>
+
+  <g stroke-linecap="round">
+    <line x1="12" y1="52" x2="26.5" y2="37.5" stroke="#818CF8" stroke-width="1.7" stroke-opacity="0.6"/>
+    <line x1="12.5" y1="39.5" x2="25" y2="36.5" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.5"/>
+    <line x1="24.5" y1="51.5" x2="27.5" y2="39" stroke="#60A5FA" stroke-width="1.5" stroke-opacity="0.5"/>
+  </g>
+  <circle class="rp-core" cx="26.5" cy="37.5" r="10" fill="url(#rp-load-glow)"/>
+  <circle class="rp-n1" cx="12" cy="52" r="3.1" fill="#C084FC"/>
+  <circle class="rp-n2" cx="12.5" cy="39.5" r="2.5" fill="#38BDF8"/>
+  <circle class="rp-n3" cx="24.5" cy="51.5" r="2.5" fill="#60A5FA"/>
+  <circle class="rp-core" cx="26.5" cy="37.5" r="3.1" fill="#E0F2FE"/>
+
+  <g class="rp-wing">
+    <path d="M9.5 24.5L54 10L32 32L21.5 30.8Z" fill="url(#rp-load-wt)"/>
+    <path d="M39.5 54.5L54 10L32 32L33.2 42.5Z" fill="url(#rp-load-wb)"/>
+    <path d="M9.5 24.5L54 10" stroke="#E0F2FE" stroke-width="1.1" stroke-opacity="0.65" stroke-linecap="round"/>
+    <path d="M54 10L32 32" stroke="#F0F9FF" stroke-width="1.3" stroke-opacity="0.8" stroke-linecap="round"/>
+  </g>
+</svg>

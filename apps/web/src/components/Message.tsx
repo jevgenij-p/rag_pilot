@@ -47,7 +47,7 @@ export function Message({ m, activeN, onCite }: Props) {
         ) : (
           <>
             {m.content ? <AnswerText text={m.content} activeN={activeN} onCite={onCite} valid={valid} /> : null}
-            {m.pending && <div className="stage"><span className="spinner" />{STAGE_TEXT[m.stage ?? "search"]}</div>}
+            {m.pending && <div className="stage"><img className="loader" src="/brand/rag-pilot-loader.svg" alt="" width={24} height={24} />{STAGE_TEXT[m.stage ?? "search"]}</div>}
           </>
         )}
         {!m.pending && m.status === "answered" && (

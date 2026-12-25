@@ -25,7 +25,10 @@ export function Login({ onLogin }: { onLogin: () => void }) {
   return (
     <div className="login">
       <form className="login-card" onSubmit={submit}>
-        <div className="brand brand-lg"><span className="logo">R</span> RAG Pilot</div>
+        <div className="login-brand">
+          <img src="/brand/rag-pilot-app-icon.svg" alt="" width={64} height={64} />
+          <h1>RAG Pilot</h1>
+        </div>
         <p className="muted">Answers only from your uploaded documents — with links to the source.</p>
         <label htmlFor="key">API key</label>
         <input id="key" type="password" autoFocus value={key} onChange={(e) => setValue(e.target.value)} placeholder="Paste your access key" />
