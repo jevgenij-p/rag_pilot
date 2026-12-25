@@ -97,6 +97,7 @@ export function ChatView({ conversationId, onConversationCreated, onGoToDocument
         <div className="messages">
           {!messages.length && (
             <div className="empty">
+              <img className="empty-icon" src="/brand/rag-pilot-icon.svg" alt="" width={56} height={56} />
               <h1>Ask about your documents</h1>
               <p className="muted">
                 Answers are built only from the uploaded files and link to the document and the exact part.

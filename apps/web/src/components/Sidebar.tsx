@@ -19,7 +19,7 @@ export function Sidebar(p: Props) {
     : ["api"];
   return (
     <aside className="sidebar">
-      <div className="brand"><span className="logo">R</span> RAG Pilot</div>
+      <div className="brand"><img src="/brand/rag-pilot-logo.svg" alt="RAG Pilot" height={40} /></div>
       <button className="btn btn-primary btn-block" onClick={p.onNew}>+ New chat</button>
       <nav className="tabs">
         <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}>💬 Chat</button>
