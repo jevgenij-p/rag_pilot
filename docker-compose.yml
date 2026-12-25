@@ -1,6 +1,6 @@
-# RAG Pilot — все компоненты бесплатные, on-premise, разрешены для коммерческого использования.
-#   Ноутбук (разработка):  docker compose up -d                 -> только инфраструктура; api/worker/web — pnpm dev
-#   Сервер (эксплуатация): docker compose --profile app up -d --build -> всё в контейнерах
+# RAG Pilot — all components are free, on-premise and licensed for commercial use.
+#   Laptop (development): docker compose up -d                  -> infrastructure only; api/worker/web via pnpm dev
+#   Server (production):  docker compose --profile app up -d --build -> everything in containers
 name: rag-pilot
 
 x-app-env: &app-env
@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rag}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-rag}
     volumes: [pgdata:/var/lib/postgresql/data]
     ports: ["127.0.0.1:5432:5432"]
@@ -45,9 +45,9 @@ services:
       retries: 10
     mem_limit: 2g
 
-  # Однократно докачивает в том docling-cache модели EasyOCR, которых нет в образе (в нём только english/latin).
-  # Без cyrillic_g2 любой PDF при OCR_LANGS=ru падает: Docling HTTP 500 "Missing ... cyrillic_g2.pth and downloads disabled".
-  # EasyOCR и его модели — Apache 2.0.
+  # One-shot download into the docling-cache volume of EasyOCR models missing from the image (it has only english/latin).
+  # Without cyrillic_g2 every PDF fails with OCR_LANGS=ru: Docling HTTP 500 "Missing ... cyrillic_g2.pth and downloads disabled".
+  # EasyOCR and its models are Apache 2.0.
   docling-models:
     image: quay.io/docling-project/docling-serve-cpu:latest
     restart: "no"
@@ -60,17 +60,17 @@ services:
         os.makedirs(d, exist_ok=True)
         for name, url in [("cyrillic_g2", "https://github.com/JaidedAI/EasyOCR/releases/download/v1.6.1/cyrillic_g2.zip")]:
             if os.path.exists(f"{d}/{name}.pth"):
-                print(f"{name}: уже есть"); continue
+                print(f"{name}: already present"); continue
             zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=300).read())).extractall(d)
-            print(f"{name}: скачана")
+            print(f"{name}: downloaded")
 
   docling:
-    image: quay.io/docling-project/docling-serve-cpu:latest   # MIT; закрепите версию после проверки
+    image: quay.io/docling-project/docling-serve-cpu:latest   # MIT; pin the version after testing
     restart: unless-stopped
     depends_on:
       docling-models: { condition: service_completed_successfully }
     environment:
-      DOCLING_SERVE_MAX_SYNC_WAIT: "3600"   # секунд; не меньше DOCLING_TIMEOUT_MS/1000 (скан 200+ страниц на CPU — десятки минут)
+      DOCLING_SERVE_MAX_SYNC_WAIT: "3600"   # seconds; at least DOCLING_TIMEOUT_MS/1000 (a 200+ page scan on CPU takes tens of minutes)
       DOCLING_SERVE_ENABLE_UI: "false"
     volumes: [docling-cache:/opt/app-root/src/.cache]
     ports: ["127.0.0.1:5001:5001"]
@@ -79,7 +79,7 @@ services:
   embed:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8   # Apache 2.0
     restart: unless-stopped
-    # --max-batch-tokens: по умолчанию 16384 — прогрев модели не помещается в 4 ГБ (OOM, exit 137)
+    # --max-batch-tokens: the default 16384 makes model warmup exceed 4 GB (OOM, exit 137)
     command: ["--model-id", "BAAI/bge-m3", "--max-client-batch-size", "32", "--max-batch-tokens", "4096", "--auto-truncate"]   # BGE-M3: MIT
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8081:80"]
@@ -88,8 +88,8 @@ services:
   rerank:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
     restart: unless-stopped
-    # Нет ONNX-весов -> бэкенд candle fp32, ~3,4 ГБ в простое: нужен лимит 5 ГБ и малый --max-batch-tokens.
-    # --max-client-batch-size 64: API отправляет все RETRIEVE_CANDIDATES (40) одним запросом, по умолчанию TEI принимает 32 (иначе HTTP 413)
+    # No ONNX weights -> candle fp32 backend, ~3.4 GB idle: needs a 5 GB limit and a small --max-batch-tokens.
+    # --max-client-batch-size 64: the API sends all RETRIEVE_CANDIDATES (40) in one request, TEI accepts 32 by default (otherwise HTTP 413)
     command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--max-client-batch-size", "64", "--max-batch-tokens", "2048", "--auto-truncate"]   # Apache 2.0
     volumes: [hf-cache:/data]
     ports: ["127.0.0.1:8082:80"]
@@ -123,7 +123,7 @@ services:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     restart: unless-stopped
     depends_on: [api]
-    ports: ["${WEB_PORT:-8088}:80"]       # единственный порт, открытый в локальную сеть
+    ports: ["${WEB_PORT:-8088}:80"]       # the only port exposed to the local network
 
 volumes:
   pgdata:

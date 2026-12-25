@@ -5,8 +5,8 @@ import { TEI_TIMEOUT_MS } from "./rag/tei.js";
 import type { SettingValue, SettingsResponse, SettingsWarning } from "./types.js";
 
 /**
- * Параметры .env, которые видит страница Settings. Белый список, а не «всё кроме секретов»:
- * новый секретный параметр не попадёт в ответ случайно. Ключи, пароли и DATABASE_URL сюда не добавлять.
+ * .env parameters shown on the Settings page. An allowlist rather than "everything except secrets",
+ * so a new secret parameter cannot leak into the response by accident. Never add keys, passwords or DATABASE_URL here.
  */
 export const ENV_SETTING_KEYS = [
   "OCR_LANGS",
@@ -27,7 +27,7 @@ export const ENV_SETTING_KEYS = [
   "LLM_MAX_TOKENS",
 ] as const satisfies readonly (keyof Config)[];
 
-/** Настройки, зашитые в код (не меняются через .env). */
+/** Settings hardcoded in the source (not configurable via .env). */
 export const CODE_SETTINGS: Record<string, SettingValue> = {
   DOCLING_DO_OCR: DOCLING_OPTIONS.doOcr,
   DOCLING_TABLE_MODE: DOCLING_OPTIONS.tableMode,
@@ -39,7 +39,7 @@ export const CODE_SETTINGS: Record<string, SettingValue> = {
 function pick(cfg: Config): Record<string, SettingValue> {
   const out: Record<string, SettingValue> = {};
   for (const k of ENV_SETTING_KEYS) out[k] = cfg[k];
-  // Адрес OpenAI-совместимого API может содержать токен в URL — только признак «задан»
+  // The OpenAI-compatible API URL may contain a token — expose only whether it is set
   out.OPENAI_BASE_URL_SET = Boolean(cfg.OPENAI_BASE_URL);
   return { ...out, ...CODE_SETTINGS };
 }
@@ -48,12 +48,12 @@ export function settingValues(cfg: Config): Record<string, SettingValue> {
   return pick(cfg);
 }
 
-/** Значения по умолчанию — из той же zod-схемы, что и рабочая конфигурация. */
+/** Defaults come from the same zod schema as the running configuration. */
 export function settingDefaults(): Record<string, SettingValue> {
   return pick(Env.parse({ API_KEY: "x".repeat(16), DATABASE_URL: "postgres://defaults" }));
 }
 
-/** Несовместимые сочетания, которые уже приводили или приведут к сбоям и тихой потере качества. */
+/** Incompatible combinations that have caused, or will cause, failures or silent quality loss. */
 export function settingsWarnings(cfg: Config, services: SettingsResponse["services"]): SettingsWarning[] {
   const w: SettingsWarning[] = [];
   const over = (code: SettingsWarning["code"], key: string, value: number, limit: number | null | undefined) => {

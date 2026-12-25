@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Подсветка дословной цитаты внутри фрагмента. */
+/** Highlights the verbatim quote inside the excerpt. */
 function Highlighted({ text, quote }: { text: string; quote?: string }) {
   const q = quote?.trim();
   const i = q ? text.indexOf(q) : -1;

@@ -1,4 +1,4 @@
-// Контракт API (зеркало apps/api/src/types.ts). При изменении API обновлять оба файла.
+// API contract (mirror of apps/api/src/types.ts). Update both files when the API changes.
 export interface Locator {
   page?: number; pageEnd?: number; slide?: number; slideEnd?: number;
   sheet?: string; rowStart?: number; rowEnd?: number; cellRange?: string;
@@ -19,7 +19,7 @@ export interface DocumentInfo {
   id: string; file_name: string; file_type: string; mime: string | null; size_bytes: number;
   version: number; status: DocStatus; error: string | null; page_count: number | null;
   chunk_count: number; created_at: string; updated_at: string;
-  /** Начало последней попытки индексации и длительность последней успешной (мс). */
+  /** Start of the last indexing attempt and duration of the last successful one (ms). */
   indexing_started_at: string | null; index_ms: number | null;
 }
 export interface Conversation { id: string; title: string; created_at: string; updated_at: string }

@@ -13,7 +13,7 @@ const STATUS: Record<DocStatus, { text: string; cls: string }> = {
   deleted: { text: "Deleted", cls: "st-muted" },
 };
 
-/** Готов — длительность успешной индексации; в работе — сколько идёт сейчас (список обновляется каждые 3 с). */
+/** Ready — duration of the successful indexing; processing — elapsed time so far (the list refreshes every 3 s). */
 function indexTime(d: DocumentInfo) {
   if (d.status === "processing" && d.indexing_started_at) {
     return <span className="muted">{formatDuration(Date.now() - Date.parse(d.indexing_started_at))}…</span>;
@@ -33,7 +33,7 @@ export function DocumentsView() {
   useEffect(() => {
     load();
   }, [load]);
-  // Пока есть документы в обработке — обновляем список
+  // Refresh the list while some documents are still processing
   useEffect(() => {
     if (!docs.some((d) => d.status === "queued" || d.status === "processing")) return;
     const t = setTimeout(load, 3000);

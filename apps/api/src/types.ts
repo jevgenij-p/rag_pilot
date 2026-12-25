@@ -1,4 +1,4 @@
-/** Адрес фрагмента в исходном документе — основа ссылок в ответе. */
+/** Location of an excerpt in the source document — the basis of citations in answers. */
 export interface Locator {
   page?: number;
   pageEnd?: number;
@@ -20,7 +20,7 @@ export interface TableRow {
   loc: Locator;
 }
 
-/** Единица разбора документа: заголовок, абзац или таблица. */
+/** Unit of a parsed document: heading, paragraph or table. */
 export type Block =
   | { kind: "heading"; text: string; level: number; loc: Locator }
   | { kind: "text"; text: string; loc: Locator }
@@ -41,7 +41,7 @@ export interface Chunk {
 
 export type FileType = "pdf" | "docx" | "pptx" | "xlsx" | "csv" | "txt" | "md" | "html" | "image";
 
-/** Источник, переданный в LLM и возвращаемый клиенту. */
+/** Source passed to the LLM and returned to the client. */
 export interface Source {
   n: number;
   chunkId: number;
@@ -66,16 +66,16 @@ export interface AnswerResult {
   sources: Source[];
   citations: Citation[];
   searchQuery: string;
-  /** Лучшая оценка reranker до отсечения по порогу — для калибровки MIN_RERANK_SCORE. */
+  /** Best reranker score before the threshold cut — for calibrating MIN_RERANK_SCORE. */
   topScore: number;
   model?: string;
   latencyMs: number;
 }
 
-/** Значение настройки на странице Settings. */
+/** Setting value on the Settings page. */
 export type SettingValue = string | number | boolean | null;
 
-/** Фактические параметры контейнера TEI (GET /info). */
+/** Actual parameters of a TEI container (GET /info). */
 export interface TeiInfo {
   model_id: string;
   model_dtype: string;
@@ -87,24 +87,24 @@ export interface TeiInfo {
   version: string;
 }
 
-/** Несовместимое сочетание настроек: value параметра key превышает limit. */
+/** Incompatible combination of settings: value of parameter key exceeds limit. */
 export interface SettingsWarning {
   code:
-    | "rerank_client_batch" // RETRIEVE_CANDIDATES > rerank max_client_batch_size -> HTTP 413 на каждый вопрос
-    | "embed_client_batch" // EMBED_BATCH > embed max_client_batch_size -> HTTP 413 при индексации
-    | "hnsw_ef_search" // RETRIEVE_CANDIDATES > hnsw.ef_search -> векторная часть отдаёт не больше ef_search
-    | "chunk_vs_rerank_input" // CHUNK_MAX_TOKENS > rerank max_input_length -> фрагменты обрезаются
-    | "chunk_vs_embed_input" // CHUNK_MAX_TOKENS > embed max_input_length -> фрагменты обрезаются
-    | "top_n_vs_candidates" // RERANK_TOP_N > RETRIEVE_CANDIDATES -> TOP_N фактически = RETRIEVE_CANDIDATES
+    | "rerank_client_batch" // RETRIEVE_CANDIDATES > rerank max_client_batch_size -> HTTP 413 on every question
+    | "embed_client_batch" // EMBED_BATCH > embed max_client_batch_size -> HTTP 413 during indexing
+    | "hnsw_ef_search" // RETRIEVE_CANDIDATES > hnsw.ef_search -> the vector part returns at most ef_search
+    | "chunk_vs_rerank_input" // CHUNK_MAX_TOKENS > rerank max_input_length -> chunks are truncated
+    | "chunk_vs_embed_input" // CHUNK_MAX_TOKENS > embed max_input_length -> chunks are truncated
+    | "top_n_vs_candidates" // RERANK_TOP_N > RETRIEVE_CANDIDATES -> TOP_N is effectively RETRIEVE_CANDIDATES
     | "overlap_vs_chunk"; // CHUNK_OVERLAP_TOKENS >= CHUNK_MAX_TOKENS
   key: string;
   value: number;
   limit: number;
 }
 
-/** GET /api/settings — только чтение; секретов (ключи, пароли, DATABASE_URL) нет. */
+/** GET /api/settings — read-only; contains no secrets (keys, passwords, DATABASE_URL). */
 export interface SettingsResponse {
-  /** Значения процесса API на момент его запуска (worker читает .env при своём старте). */
+  /** Values of the API process at its start (the worker reads .env when it starts). */
   startedAt: string;
   values: Record<string, SettingValue>;
   defaults: Record<string, SettingValue>;

@@ -33,14 +33,14 @@ export function ChatView({ conversationId, onConversationCreated, onGoToDocument
         sources: m.sources ?? undefined, citations: m.citations ?? undefined, latencyMs: m.latency_ms ?? undefined,
       }));
       setMessages(ms);
-      // Показать источники последнего ответа
+      // Show the sources of the last answer
       const last = [...ms].reverse().find((m) => m.status === "answered" && m.citations?.length);
       if (last) setSelected({ id: last.id, n: last.citations![0]!.n });
     });
   }, [conversationId]);
 
   useEffect(() => {
-    // Блок, а не выражение: в новых браузерах scrollIntoView возвращает Promise, React принял бы его за cleanup
+    // A block, not an expression: in newer browsers scrollIntoView returns a Promise that React would treat as a cleanup
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 

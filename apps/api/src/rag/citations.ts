@@ -2,7 +2,7 @@ import { NOT_FOUND_TOKEN } from "./prompts.js";
 
 const MARKER_RE = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
 
-/** Номера источников, упомянутых маркерами [n] или [n, m]. */
+/** Source numbers referenced by [n] or [n, m] markers. */
 export function extractMarkers(text: string): number[] {
   const out = new Set<number>();
   for (const m of text.matchAll(MARKER_RE)) {
@@ -12,8 +12,8 @@ export function extractMarkers(text: string): number[] {
 }
 
 /**
- * Удаляет ссылки на несуществующие источники и служебный маркер отказа.
- * Возвращает очищенный текст и использованные номера.
+ * Removes citations of non-existent sources and the refusal service marker.
+ * Returns the cleaned text and the numbers used.
  */
 export function sanitizeAnswer(text: string, sourceCount: number): { text: string; used: number[] } {
   const valid = (n: number) => Number.isInteger(n) && n >= 1 && n <= sourceCount;
@@ -30,8 +30,8 @@ export function sanitizeAnswer(text: string, sourceCount: number): { text: strin
 }
 
 /**
- * Потоковый фильтр: придерживает начало ответа, пока оно может оказаться маркером
- * отказа, чтобы пользователь не увидел «[[NOT_FOUND]]» в чате.
+ * Streaming filter: holds back the start of the answer while it may still turn out to be
+ * the refusal marker, so the user never sees "[[NOT_FOUND]]" in the chat.
  */
 export class SentinelFilter {
   private buf = "";
@@ -51,7 +51,7 @@ export class SentinelFilter {
       this.matched = true;
       return;
     }
-    if (this.token.startsWith(t) && !this.matched) return; // ещё может быть маркером
+    if (this.token.startsWith(t) && !this.matched) return; // may still be the marker
     if (this.matched && t.startsWith(this.token) && !t.slice(this.token.length).trim()) return;
     this.passthrough = true;
     this.matched = false;

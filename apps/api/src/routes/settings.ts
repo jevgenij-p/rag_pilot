@@ -30,7 +30,7 @@ async function teiInfo(url: string): Promise<TeiInfo | null> {
   };
 }
 
-/** Фактический hnsw.ef_search. Параметр появляется в сессии только после загрузки библиотеки pgvector. */
+/** Actual hnsw.ef_search. The parameter appears in a session only after the pgvector library is loaded. */
 async function hnswEfSearch(): Promise<number | null> {
   const c = await pool.connect().catch(() => null);
   if (!c) return null;
@@ -46,7 +46,7 @@ async function hnswEfSearch(): Promise<number | null> {
 }
 
 export async function settingsRoutes(app: FastifyInstance) {
-  /** Текущие настройки индексации и поиска (только чтение) + живые параметры сервисов + предупреждения. */
+  /** Current indexing and retrieval settings (read-only) + live service parameters + warnings. */
   app.get("/api/settings", async (): Promise<SettingsResponse> => {
     const [embed, rerank, docling, ef] = await Promise.all([
       teiInfo(config.EMBED_URL),

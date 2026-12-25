@@ -11,7 +11,7 @@ interface Job {
   attempts: number;
 }
 
-/** Забирает одну задачу из очереди PostgreSQL (FOR UPDATE SKIP LOCKED — безопасно для нескольких worker). */
+/** Takes one job from the PostgreSQL queue (FOR UPDATE SKIP LOCKED — safe with several workers). */
 async function claim(): Promise<Job | null> {
   const { rows } = await pool.query<Job>(`
     UPDATE jobs SET status='running', attempts=attempts+1, updated_at=now()
@@ -45,7 +45,7 @@ async function runOnce(): Promise<boolean> {
 }
 
 async function main() {
-  // Задачи, «зависшие» в running после аварийной остановки, возвращаются в очередь
+  // Jobs stuck in running after a crash are returned to the queue
   await pool.query("UPDATE jobs SET status='queued', updated_at=now() WHERE status='running'");
   console.log("worker started");
   while (!stopping) {

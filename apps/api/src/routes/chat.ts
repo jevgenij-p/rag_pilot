@@ -17,20 +17,20 @@ const ChatBody = z.object({
 });
 
 export async function chatRoutes(app: FastifyInstance) {
-  /** Синхронный API для интеграций: вопрос -> JSON с ответом, статусом и источниками. */
+  /** Synchronous API for integrations: question -> JSON with answer, status and sources. */
   app.post("/api/query", async (req) => {
     const body = QueryBody.parse(req.body);
     return answer(body.question, body.history ?? []);
   });
 
-  /** Чат с потоковой выдачей (Server-Sent Events) и сохранением истории. */
+  /** Chat with streaming output (Server-Sent Events) and saved history. */
   app.post("/api/chat", async (req, reply) => {
     const body = ChatBody.parse(req.body);
 
     let conversationId = body.conversationId;
     if (conversationId) {
       const ok = await pool.query("SELECT 1 FROM conversations WHERE id=$1", [conversationId]);
-      if (!ok.rowCount) return reply.code(404).send({ error: "not_found", message: "Диалог не найден" });
+      if (!ok.rowCount) return reply.code(404).send({ error: "not_found", message: "Conversation not found" });
     } else {
       const c = await pool.query<{ id: string }>("INSERT INTO conversations(title) VALUES ($1) RETURNING id", [body.message.slice(0, 80)]);
       conversationId = c.rows[0]!.id;
@@ -55,7 +55,7 @@ export async function chatRoutes(app: FastifyInstance) {
 
     try {
       const result = await answer(body.message, prev.rows, (e: AnswerEvent) => {
-        if (e.type === "done") return; // отправляется после сохранения
+        if (e.type === "done") return; // sent after saving
         send(e.type, e);
       });
       const saved = await pool.query<{ id: string }>(

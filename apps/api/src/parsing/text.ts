@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Block, ParsedDocument } from "../types.js";
 
-/** TXT и Markdown: абзацы по пустым строкам, заголовки Markdown — как разделы. */
+/** TXT and Markdown: paragraphs split by blank lines, Markdown headings as sections. */
 export function textToBlocks(content: string, markdown: boolean): ParsedDocument {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
   const blocks: Block[] = [];

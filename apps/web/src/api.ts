@@ -55,7 +55,7 @@ export const api = {
   settings: () => req<SettingsResponse>("/api/settings"),
 };
 
-/** Открывает оригинал в новой вкладке (ключ передаётся заголовком, не в URL). */
+/** Opens the original in a new tab (the key is sent in a header, not in the URL). */
 export async function openOriginal(documentId: string, page?: number): Promise<void> {
   const win = window.open("", "_blank");
   const res = await fetch(`/api/documents/${documentId}/file`, { headers: headers() });
@@ -79,7 +79,7 @@ export interface ChatHandlers {
   onError: (msg: string) => void;
 }
 
-/** POST /api/chat и разбор потока Server-Sent Events. */
+/** POST /api/chat and parsing of the Server-Sent Events stream. */
 export async function streamChat(body: { conversationId?: string; message: string }, h: ChatHandlers, signal?: AbortSignal) {
   const res = await fetch("/api/chat", { ...json(body), headers: headers({ "content-type": "application/json" }), signal });
   if (res.status === 401) {

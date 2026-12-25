@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// В разработке /api проксируется на API (pnpm dev:api, порт 8080).
+// In development /api is proxied to the API (pnpm dev:api, port 8080).
 export default defineConfig({
   plugins: [react()],
   server: {

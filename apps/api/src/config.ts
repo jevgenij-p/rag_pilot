@@ -8,7 +8,7 @@ export const Env = z.object({
   NODE_ENV: z.string().default("development"),
   API_HOST: z.string().default("0.0.0.0"),
   API_PORT: z.coerce.number().int().default(8080),
-  API_KEY: z.string().min(16, "API_KEY должен содержать не менее 16 символов"),
+  API_KEY: z.string().min(16, "API_KEY must be at least 16 characters long"),
   DATABASE_URL: z.string().min(1),
 
   STORAGE_DIR: z.string().default("./data/storage"),
@@ -46,7 +46,7 @@ function load(): Config {
   const parsed = Env.safeParse(process.env);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n");
-    throw new Error(`Ошибка конфигурации (.env):\n${issues}`);
+    throw new Error(`Configuration error (.env):\n${issues}`);
   }
   return parsed.data;
 }

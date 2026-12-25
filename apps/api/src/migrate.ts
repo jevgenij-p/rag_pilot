@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { pool } from "./db.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// src/ или dist/ -> корень репозитория -> db/migrations
+// src/ or dist/ -> repository root -> db/migrations
 const dir = process.env.MIGRATIONS_DIR ?? path.resolve(here, "../../../db/migrations");
 
 export async function migrate(): Promise<void> {

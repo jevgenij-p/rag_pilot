@@ -9,7 +9,7 @@ import type { Conversation, Health } from "./types";
 
 export type View = "chat" | "documents" | "settings";
 
-/** Адрес в строке браузера: #/documents, #/settings или #/c/<id диалога> — ссылками можно делиться. */
+/** Browser address: #/documents, #/settings or #/c/<conversation id> — links can be shared. */
 function readHash(): { view: View; id?: string } {
   const h = location.hash;
   if (h.startsWith("#/documents")) return { view: "documents" };

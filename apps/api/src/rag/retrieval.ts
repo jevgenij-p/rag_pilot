@@ -4,7 +4,7 @@ import type { Locator, Source } from "../types.js";
 import { embed, rerank } from "./tei.js";
 
 interface Row {
-  id: string; // bigint приходит строкой
+  id: string; // bigint arrives as a string
   document_id: string;
   file_name: string;
   version: number;
@@ -14,14 +14,14 @@ interface Row {
   rrf: number;
 }
 
-/** Запрос для полнотекстовой части: слова через OR, только буквы и цифры (без инъекций в tsquery). */
+/** Query for the full-text part: words joined with OR, letters and digits only (no tsquery injection). */
 export function toOrTsQuery(q: string): string | null {
   const words = (q.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []).slice(0, 32);
   return words.length ? [...new Set(words)].join(" | ") : null;
 }
 
-/** Константы гибридного поиска (показываются на странице Settings). Словарь полнотекстового поиска
- *  должен совпадать с колонкой chunks.tsv в db/migrations/001_init.sql. */
+/** Hybrid search constants (shown on the Settings page). The full-text search configuration
+ *  must match the chunks.tsv column in db/migrations/001_init.sql. */
 export const RETRIEVAL_CONSTANTS = { rrfK: 60, tsConfig: "simple" } as const;
 
 const HYBRID_SQL = `
@@ -59,12 +59,12 @@ export interface RetrievalResult {
 }
 
 /**
- * Гибридный поиск (вектор BGE-M3 + полнотекстовый) -> слияние RRF -> reranker
- * -> отсечение по порогу MIN_RERANK_SCORE. Пустой результат = «не найдено» без вызова LLM.
+ * Hybrid search (BGE-M3 vector + full-text) -> RRF fusion -> reranker
+ * -> cut at the MIN_RERANK_SCORE threshold. An empty result means "not found" without calling the LLM.
  */
 export async function retrieve(query: string): Promise<RetrievalResult> {
   const [qv] = await embed([query]);
-  if (!qv) throw new Error("Пустой эмбеддинг запроса");
+  if (!qv) throw new Error("Empty query embedding");
   const { rows } = await pool.query<Row>(HYBRID_SQL, [toVector(qv), config.RETRIEVE_CANDIDATES, toOrTsQuery(query)]);
   if (!rows.length) return { sources: [], topScore: 0, candidates: 0 };
 
