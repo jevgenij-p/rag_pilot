@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { openOriginal } from "../api";
 import { fileIcon, formatLocator } from "../locator";
 import type { Citation, Source } from "../types";
+import { CloseIcon } from "./Icons";
 
 interface Props {
   sources: Source[];
@@ -31,7 +32,7 @@ export function SourcesPanel({ sources, citations, activeN, onSelect, onClose }:
     <aside className="sources">
       <div className="sources-head">
         <strong>Sources</strong>
-        <button className="icon-btn" onClick={onClose} aria-label="Close">×</button>
+        <button className="icon-btn" onClick={onClose} aria-label="Close"><CloseIcon /></button>
       </div>
       {error && <div className="form-error">{error}</div>}
       {sources.map((s) => {
