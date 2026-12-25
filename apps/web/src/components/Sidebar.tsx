@@ -1,5 +1,6 @@
 import type { View } from "../App";
 import type { Conversation, Health } from "../types";
+import { ActivityIcon, ChatIcon, CloseIcon, DocumentIcon, SettingsIcon } from "./Icons";
 
 interface Props {
   view: View;
@@ -22,10 +23,10 @@ export function Sidebar(p: Props) {
       <div className="brand"><img src="/brand/rag-pilot-logo.svg" alt="RAG Pilot" height={40} /></div>
       <button className="btn btn-primary btn-block" onClick={p.onNew}>+ New chat</button>
       <nav className="tabs">
-        <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}>💬 Chat</button>
-        <button className={p.view === "documents" ? "tab active" : "tab"} onClick={() => p.onView("documents")}>📄 Documents</button>
-        <button className={p.view === "activity" ? "tab active" : "tab"} onClick={() => p.onView("activity")}>📋 Activity</button>
-        <button className={p.view === "settings" ? "tab active" : "tab"} onClick={() => p.onView("settings")}>⚙️ Settings</button>
+        <button className={p.view === "chat" ? "tab active" : "tab"} onClick={() => p.onView("chat")}><ChatIcon /> Chat</button>
+        <button className={p.view === "documents" ? "tab active" : "tab"} onClick={() => p.onView("documents")}><DocumentIcon /> Documents</button>
+        <button className={p.view === "activity" ? "tab active" : "tab"} onClick={() => p.onView("activity")}><ActivityIcon /> Activity</button>
+        <button className={p.view === "settings" ? "tab active" : "tab"} onClick={() => p.onView("settings")}><SettingsIcon /> Settings</button>
       </nav>
       <div className="section-title">History</div>
       <ul className="conv-list">
@@ -39,7 +40,7 @@ export function Sidebar(p: Props) {
                 e.stopPropagation();
                 if (confirm("Delete this chat?")) p.onDelete(c.id);
               }}
-            >×</button>
+            ><CloseIcon size={16} /></button>
           </li>
         ))}
         {!p.conversations.length && <li className="muted small">No chats yet</li>}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, openOriginal, type UploadItem } from "../api";
 import { fileIcon, formatDuration, formatSize } from "../locator";
 import type { DocStatus, DocumentInfo } from "../types";
+import { ReindexIcon, TrashIcon, UploadIcon } from "./Icons";
 
 const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.html,.htm,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp";
 const STATUS: Record<DocStatus, { text: string; cls: string }> = {
@@ -83,7 +84,7 @@ export function DocumentsView() {
         onClick={() => input.current?.click()}
       >
         <input ref={input} type="file" multiple accept={ACCEPT} hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
-        <div className="drop-icon">⬆</div>
+        <div className="drop-icon"><UploadIcon size={28} /></div>
         <div><strong>{uploading ? "Uploading…" : "Drop files here or click to browse"}</strong></div>
         <div className="small muted">PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, HTML, images (OCR) · any language</div>
       </div>
@@ -121,13 +122,14 @@ export function DocumentsView() {
               <td className="nowrap">{new Date(d.created_at).toLocaleString("en-GB")}</td>
               <td className="actions">
                 {(d.status === "ready" || d.status === "failed") && (
-                  <button className="icon-btn" title="Reindex" onClick={() => api.reindex(d.id).then(load)}>↻</button>
+                  <button className="icon-btn" title="Reindex" aria-label="Reindex" onClick={() => api.reindex(d.id).then(load)}><ReindexIcon size={17} /></button>
                 )}
                 <button
                   className="icon-btn"
                   title="Delete"
+                  aria-label="Delete"
                   onClick={() => confirm(`Delete “${d.file_name}” and all its chunks?`) && api.deleteDocument(d.id).then(load)}
-                >🗑</button>
+                ><TrashIcon size={17} /></button>
               </td>
             </tr>
           ))}
