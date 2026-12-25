@@ -16,10 +16,11 @@ export async function activityRoutes(app: FastifyInstance) {
   app.get("/api/activity", async (req): Promise<ActivityResponse> => {
     const q = Query.parse(req.query);
     const [events, workers, now] = await Promise.all([
+      // ORDER BY events.id, not id: a bare "id" refers to the text alias and sorts "9" above "13"
       pool.query<ActivityEvent>(
         `SELECT id::text AS id, created_at AS "createdAt", level, source, kind, message,
                 document_id AS "documentId", conversation_id AS "conversationId", params
-         FROM events WHERE level = ANY($1::text[]) ORDER BY id DESC LIMIT $2`,
+         FROM events WHERE level = ANY($1::text[]) ORDER BY events.id DESC LIMIT $2`,
         [[...LEVELS[q.minLevel]], q.limit],
       ),
       pool.query<WorkerStatus>(
