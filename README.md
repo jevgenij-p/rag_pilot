@@ -8,7 +8,7 @@
 - Разработка на ноутбуке ASUS ZenBook UX425EA, эксплуатация на сервере MINISFORUM MS-A2 (оба — Ubuntu 26.04).
 
 Документы проекта (Word): `docs/RAG_Pilot_План.docx`, `docs/RAG_Pilot_Архитектура.docx`, `docs/RAG_Pilot_Руководство.docx`.
-Параметры индексации и поиска (влияние на качество и скорость): [`docs/configuration.md`](docs/configuration.md).
+Параметры индексации и поиска (влияние на качество и скорость): [`docs/configuration.md`](docs/configuration.md). Текущие значения и предупреждения о несовместимых сочетаниях — в интерфейсе на странице **Settings** (`#/settings`).
 
 ## Быстрый старт (ноутбук)
 ```bash
@@ -28,7 +28,7 @@ SERVER=user@192.168.0.109 bash scripts/deploy-to-server.sh --with-data   # ча�
 ## Структура
 ```
 apps/api      API + worker индексации (Node.js, Fastify, TypeScript)
-apps/web      чат и управление документами (React, Vite)
+apps/web      чат, управление документами, страница Settings (React, Vite)
 db/migrations схема PostgreSQL (pgvector + полнотекстовый индекс)
 eval/         тестовые вопросы и результаты оценки
 scripts/      установка, бэкап/восстановление, перенос на сервер, smoke-test

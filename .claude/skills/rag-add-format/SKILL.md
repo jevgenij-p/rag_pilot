@@ -18,7 +18,7 @@ description: Добавление или доработка парсера фо�
    - Docling уже умеет формат (PDF, DOCX, PPTX, HTML, изображения, AsciiDoc и др.) → только добавить расширение в `parsing/detect.ts` (`BY_EXT`, при двоичном формате — `EXPECTED_MIME`) и ветку в `parsing/index.ts`, ведущую в `parseWithDocling`.
    - Нужна точность, которой нет в Docling (например, лист/ячейки Excel) → свой парсер в `parsing/<format>.ts` на Node-библиотеке.
    - Старые `.doc/.xls/.ppt` → конвертация LibreOffice (`soffice --headless --convert-to docx`) в отдельном контейнере, затем существующий парсер.
-3. Добавить расширение в `ACCEPT` в `apps/web/src/components/DocumentsView.tsx` и в подпись дропзоны.
+3. Добавить расширение в `ACCEPT` в `apps/web/src/components/DocumentsView.tsx` и в подпись дропзоны (текст интерфейса — на английском).
 4. Тест в `apps/api/test/`: фикстура → ожидаемые блоки и локаторы (по образцу `parsing.test.ts`). Для Docling — маленький JSON `DoclingDocument` в тесте, без живого сервиса.
 5. `pnpm typecheck && pnpm test`, затем сквозная проверка: загрузить реальный файл, `GET /api/documents/:id/chunks` — проверить текст и `locator`, задать вопрос и открыть ссылку.
 6. Обновить таблицу форматов в `README.md`.
@@ -26,4 +26,6 @@ description: Добавление или доработка парсера фо�
 ## Подводные камни
 - DOCX не имеет страниц: локатор — номера абзацев и раздел.
 - Для PPTX Docling отдаёт `page_no` = номер слайда — парсер пишет его в `slide`.
-- Сканы: OCR включён (`do_ocr`), языки — `OCR_LANGS`. Пустой результат = ошибка «текст не найден», а не пустой документ.
+- Сканы: OCR включён (`do_ocr`), языки — `OCR_LANGS`. Пустой результат = ошибка «текст не найден», а не пустой документ. Новому языку OCR нужна своя модель EasyOCR — добавить её в сервис `docling-models` (`docker-compose.yml`), иначе Docling отвечает HTTP 500.
+- Docling вызывать только через `parseWithDocling` (асинхронный API с опросом статуса): синхронный `/v1/convert/file` обрывается через 300 с на долгом OCR.
+- Таблицы: `spreadsheet.ts` распознаёт заголовки над таблицей, объединённые ячейки и несколько блоков на листе — новый табличный формат проверять на тех же случаях (`test/spreadsheet.test.ts`).
