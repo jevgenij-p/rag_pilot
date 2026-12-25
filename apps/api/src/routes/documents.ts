@@ -5,6 +5,8 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { logEvent } from "../activity.js";
+import { MSG, errorText } from "../activity-text.js";
 import { config } from "../config.js";
 import { pool, withTx } from "../db.js";
 import { detectFileType } from "../parsing/detect.js";
@@ -56,10 +58,22 @@ export async function documentRoutes(app: FastifyInstance) {
       try {
         await pipeline(part.file, createWriteStream(tmp));
         if (part.file.truncated) throw new Error(`File is larger than ${config.MAX_UPLOAD_MB} MB`);
-        items.push({ fileName, ...(await registerUpload(tmp, fileName)) });
+        const r = await registerUpload(tmp, fileName);
+        items.push({ fileName, ...r });
+        const d = r.document as { id: string; size_bytes: string | number; version: number };
+        if (r.duplicate) logEvent({ kind: "upload_duplicate", documentId: d.id, message: MSG.duplicate(fileName) });
+        else {
+          logEvent({
+            kind: "upload_accepted",
+            documentId: d.id,
+            message: MSG.uploaded(fileName, Number(d.size_bytes), d.version),
+            params: { bytes: Number(d.size_bytes), version: d.version },
+          });
+        }
       } catch (e) {
         await rm(tmp, { force: true });
         items.push({ fileName, error: e instanceof Error ? e.message : String(e) });
+        logEvent({ level: "warn", kind: "upload_rejected", message: MSG.uploadRejected(fileName, errorText(e)) });
       }
     }
     return reply.code(201).send({ items });
@@ -115,21 +129,30 @@ export async function documentRoutes(app: FastifyInstance) {
 
   app.post("/api/documents/:id/reindex", async (req, reply) => {
     const { id } = IdParam.parse(req.params);
-    const res = await pool.query("UPDATE documents SET status='queued', error=NULL, updated_at=now() WHERE id=$1 AND status IN ('ready','failed') RETURNING id", [id]);
+    const res = await pool.query<{ file_name: string }>(
+      "UPDATE documents SET status='queued', error=NULL, updated_at=now() WHERE id=$1 AND status IN ('ready','failed') RETURNING file_name",
+      [id],
+    );
     if (!res.rowCount) return reply.code(409).send({ error: "conflict", message: "Document is not ready for reindexing" });
     await pool.query("INSERT INTO jobs(kind, document_id) VALUES ('ingest', $1)", [id]);
+    logEvent({ kind: "reindex_requested", documentId: id, message: MSG.reindexRequested(res.rows[0]!.file_name) });
     return reply.code(202).send({ id, status: "queued" });
   });
 
   /** Deletion: the original, chunks and jobs are removed; the record stays with status deleted (audit). */
   app.delete("/api/documents/:id", async (req, reply) => {
     const { id } = IdParam.parse(req.params);
-    await withTx(async (c) => {
+    const fileName = await withTx(async (c) => {
       await c.query("DELETE FROM chunks WHERE document_id=$1", [id]);
       await c.query("DELETE FROM jobs WHERE document_id=$1", [id]);
-      await c.query("UPDATE documents SET status='deleted', chunk_count=0, updated_at=now() WHERE id=$1", [id]);
+      const d = await c.query<{ file_name: string }>(
+        "UPDATE documents SET status='deleted', chunk_count=0, updated_at=now() WHERE id=$1 AND status<>'deleted' RETURNING file_name",
+        [id],
+      );
+      return d.rows[0]?.file_name;
     });
     await removeOriginal(id);
+    if (fileName) logEvent({ kind: "document_deleted", documentId: id, message: MSG.deleted(fileName) });
     return reply.code(204).send();
   });
 }

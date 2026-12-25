@@ -1,10 +1,41 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { logEvent } from "../activity.js";
+import { type AnswerChannel, MSG, errorText } from "../activity-text.js";
+import { config } from "../config.js";
 import { pool } from "../db.js";
 import type { ChatTurn } from "../llm/types.js";
 import { answer, type AnswerEvent } from "../rag/answer.js";
+import type { AnswerResult } from "../types.js";
 
 const HISTORY_TURNS = 6;
+
+/** Activity log around the answer pipeline (rag/answer.ts itself is not touched): counts and scores only, no text. */
+function logQuestion(channel: AnswerChannel, hasHistory: boolean, conversationId?: string) {
+  logEvent({
+    kind: `${channel}_question`,
+    conversationId,
+    message: MSG.questionReceived(channel, hasHistory && config.QUERY_REWRITE),
+  });
+}
+
+function logAnswer(channel: AnswerChannel, r: AnswerResult, conversationId?: string) {
+  const summary = {
+    status: r.status,
+    latencyMs: r.latencyMs,
+    sources: r.sources.length,
+    documents: new Set(r.sources.map((s) => s.documentId)).size,
+    citations: r.citations.length,
+    topScore: r.topScore,
+    threshold: config.MIN_RERANK_SCORE,
+    model: r.model,
+  };
+  logEvent({ kind: `${channel}_${r.status}`, conversationId, message: MSG.answerResult(channel, summary), params: summary });
+}
+
+function logAnswerError(channel: AnswerChannel, e: unknown, conversationId?: string) {
+  logEvent({ level: "error", kind: `${channel}_error`, conversationId, message: MSG.answerFailed(channel, errorText(e)) });
+}
 
 const QueryBody = z.object({
   question: z.string().trim().min(1).max(4000),
@@ -20,7 +51,16 @@ export async function chatRoutes(app: FastifyInstance) {
   /** Synchronous API for integrations: question -> JSON with answer, status and sources. */
   app.post("/api/query", async (req) => {
     const body = QueryBody.parse(req.body);
-    return answer(body.question, body.history ?? []);
+    const history = body.history ?? [];
+    logQuestion("api", history.length > 0);
+    try {
+      const result = await answer(body.question, history);
+      logAnswer("api", result);
+      return result;
+    } catch (e) {
+      logAnswerError("api", e);
+      throw e;
+    }
   });
 
   /** Chat with streaming output (Server-Sent Events) and saved history. */
@@ -41,6 +81,7 @@ export async function chatRoutes(app: FastifyInstance) {
       [conversationId, HISTORY_TURNS],
     );
     await pool.query("INSERT INTO messages(conversation_id, role, content) VALUES ($1,'user',$2)", [conversationId, body.message]);
+    logQuestion("chat", prev.rows.length > 0, conversationId);
 
     reply.hijack();
     const raw = reply.raw;
@@ -66,8 +107,10 @@ export async function chatRoutes(app: FastifyInstance) {
       );
       await pool.query("UPDATE conversations SET updated_at=now() WHERE id=$1", [conversationId]);
       send("done", { messageId: saved.rows[0]?.id, result });
+      logAnswer("chat", result, conversationId);
     } catch (e) {
       req.log.error(e);
+      logAnswerError("chat", e, conversationId);
       const message = e instanceof Error ? e.message : String(e);
       await pool.query("INSERT INTO messages(conversation_id, role, content, status) VALUES ($1,'assistant',$2,'error')", [conversationId, message]);
       send("error", { message });

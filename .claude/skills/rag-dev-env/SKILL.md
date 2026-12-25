@@ -17,7 +17,8 @@ description: Запуск, остановка и диагностика лока
 ## Диагностика
 | Симптом | Где смотреть | Типичная причина |
 |---|---|---|
-| Документ висит в `queued` | запущен ли `pnpm dev:worker` | worker не запущен |
+| Документ висит в `queued` | страница Activity (`#/activity`): строка состояния worker'а; запущен ли `pnpm dev:worker` | worker не запущен или не отвечает; повторная попытка после ошибки (сообщение `failed (attempt N of 3), retrying`) |
+| Непонятно, что делает система | страница Activity | этап индексации и время в строке состояния, последние сообщения журнала (фильтр «Errors only») |
 | Документ `failed` | поле `error` в `GET /api/documents`, лог worker | Docling не ответил (память/таймаут `DOCLING_TIMEOUT_MS`), скан без текста, неверная сигнатура файла |
 | Docling HTTP 500 `Missing ... cyrillic_g2.pth` | `docker compose logs docling-models` | модель не скачалась (нет сети при первом запуске) — `docker compose up -d docling-models` повторно |
 | Долгий скан, документ долго в `processing` | лог worker, `docker compose logs docling` | норма для CPU: OCR ≈ 7,5 с/страница (270 страниц ≈ 35 мин); предел — `DOCLING_TIMEOUT_MS` (1 ч) |

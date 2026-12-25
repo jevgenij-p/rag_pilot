@@ -54,3 +54,14 @@ export interface SettingsResponse {
   services: { embed: TeiInfo | null; rerank: TeiInfo | null; docling: Record<string, string> | null; hnswEfSearch: number | null };
   warnings: SettingsWarning[];
 }
+export type ActivityLevel = "info" | "warn" | "error";
+export type ActivitySource = "api" | "worker";
+export interface ActivityEvent {
+  id: string; createdAt: string; level: ActivityLevel; source: ActivitySource; kind: string; message: string;
+  documentId: string | null; conversationId: string | null; params: Record<string, unknown>;
+}
+export interface WorkerStatus {
+  workerId: string; startedAt: string; heartbeatAt: string; activity: string | null;
+  documentId: string | null; activityStartedAt: string | null; alive: boolean;
+}
+export interface ActivityResponse { serverTime: string; workers: WorkerStatus[]; events: ActivityEvent[] }

@@ -3,8 +3,8 @@ import { config } from "../config.js";
 /** Timeout of a single TEI embed/rerank call (ms). */
 export const TEI_TIMEOUT_MS = 120_000;
 
-/** Hugging Face Text Embeddings Inference client: BGE-M3 embeddings. */
-export async function embed(texts: string[]): Promise<number[][]> {
+/** Hugging Face Text Embeddings Inference client: BGE-M3 embeddings. onProgress is called after every batch. */
+export async function embed(texts: string[], onProgress?: (done: number, total: number) => void): Promise<number[][]> {
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += config.EMBED_BATCH) {
     const batch = texts.slice(i, i + config.EMBED_BATCH);
@@ -16,6 +16,7 @@ export async function embed(texts: string[]): Promise<number[][]> {
     });
     if (!res.ok) throw new Error(`TEI embed: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
     out.push(...((await res.json()) as number[][]));
+    onProgress?.(out.length, texts.length);
   }
   return out;
 }

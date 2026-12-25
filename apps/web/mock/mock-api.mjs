@@ -52,6 +52,36 @@ const settings = {
   ],
 };
 
+// Activity log: newest first; the worker is busy with a scan (status line with live elapsed time)
+const ago = (s) => new Date(Date.now() - s * 1000).toISOString();
+const ev = (id, s, level, source, kind, message, extra = {}) => ({
+  id: String(id), createdAt: ago(s), level, source, kind, message, documentId: null, conversationId: null, params: {}, ...extra });
+const activityEvents = [
+  ev(14, 20, "info", "worker", "ingest_docling_progress", "Docling is still processing “Регламент_закупок.pdf” (10 min 0 s elapsed)", { documentId: "d4" }),
+  ev(13, 320, "info", "worker", "ingest_docling_progress", "Docling is still processing “Регламент_закупок.pdf” (5 min 0 s elapsed)", { documentId: "d4" }),
+  ev(12, 615, "info", "worker", "ingest_parsing", "Parsing “Регламент_закупок.pdf” with Docling (OCR on)", { documentId: "d4" }),
+  ev(11, 616, "info", "worker", "ingest_started", "Indexing “Регламент_закупок.pdf” started", { documentId: "d4" }),
+  ev(10, 640, "info", "api", "chat_not_found", "Chat: not found in 0.9 s — best score 0.12 is below the threshold 0.20, the LLM was not called", { conversationId: CONV }),
+  ev(9, 641, "info", "api", "chat_question", "Chat: question received, rewriting it with chat history and searching the documents", { conversationId: CONV }),
+  ev(8, 700, "info", "api", "chat_answered", "Chat: answered in 4.2 s — 3 citations from 3 excerpts in 3 documents (best score 0.94, claude-opus-5-5)", { conversationId: CONV }),
+  ev(7, 704, "info", "api", "chat_question", "Chat: question received, searching the documents", { conversationId: CONV }),
+  ev(6, 900, "error", "worker", "ingest_failed", "Indexing “Скан_акта_сверки.jpg” failed after 3 attempts: No text found in the document (possibly an empty file or a scan without recognizable text)", { documentId: "d5" }),
+  ev(5, 1080, "warn", "worker", "ingest_retry", "Indexing “Скан_акта_сверки.jpg” failed (attempt 2 of 3), retrying in 2 min: No text found in the document (possibly an empty file or a scan without recognizable text)", { documentId: "d5" }),
+  ev(4, 1250, "info", "worker", "ingest_ready", "“Договор_поставки_2026.docx” is ready: 48 chunks, indexed in 1 min 7 s; 1 older version no longer searched", { documentId: "d1" }),
+  ev(3, 1300, "info", "api", "upload_accepted", "Uploaded “Регламент_закупок.pdf” (3.2 MB), queued for indexing", { documentId: "d4" }),
+  ev(2, 1310, "info", "api", "upload_accepted", "Uploaded “Договор_поставки_2026.docx” (178 KB, version 3), queued for indexing", { documentId: "d1" }),
+  ev(1, 1400, "info", "worker", "worker_started", "Indexing worker started"),
+];
+const activity = (minLevel, limit) => {
+  const levels = { info: ["info", "warn", "error"], warn: ["warn", "error"], error: ["error"] }[minLevel] ?? ["info", "warn", "error"];
+  return {
+    serverTime: new Date().toISOString(),
+    workers: [{ workerId: "zenbook:4242", startedAt: ago(1400), heartbeatAt: ago(5), activity: "Parsing “Регламент_закупок.pdf” with Docling",
+      documentId: "d4", activityStartedAt: ago(615), alive: true }],
+    events: activityEvents.filter((e) => levels.includes(e.level)).slice(0, Number(limit) || 50),
+  };
+};
+
 const json = (res, code, body) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
 
 http.createServer(async (req, res) => {
@@ -69,6 +99,7 @@ http.createServer(async (req, res) => {
   if (p.startsWith("/api/conversations/") && p.endsWith("/messages")) return json(res, 200, { items: p.includes(CONV) ? messages : [] });
   if (p === "/api/documents" && req.method === "GET") return json(res, 200, { items: documents });
   if (p === "/api/settings") return json(res, 200, settings);
+  if (p === "/api/activity") return json(res, 200, activity(url.searchParams.get("minLevel"), url.searchParams.get("limit")));
   if (p === "/api/chat" && req.method === "POST") {
     res.writeHead(200, { "content-type": "text/event-stream" });
     const send = (e, d) => res.write(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`);

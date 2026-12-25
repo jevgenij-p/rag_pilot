@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="RAG Pilot favicon">
+  <defs>
+    <linearGradient id="rp-fav-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131D35"/>
+      <stop offset="100%" stop-color="#090D18"/>
+    </linearGradient>
+    <linearGradient id="rp-fav-border" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="rp-fav-wt" x1="6" y1="13" x2="27" y2="5.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="60%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="rp-fav-wb" x1="16.5" y1="16" x2="22" y2="26.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="url(#rp-fav-bg)" stroke="url(#rp-fav-border)" stroke-width="1.2"/>
+
+  <g stroke-linecap="round">
+    <line x1="7" y1="25" x2="13.8" y2="18.2" stroke="#818CF8" stroke-width="1.4" stroke-opacity="0.85"/>
+    <line x1="7.5" y1="19.5" x2="13.2" y2="17.8" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.75"/>
+    <line x1="12.8" y1="24.6" x2="14.2" y2="18.8" stroke="#60A5FA" stroke-width="1.2" stroke-opacity="0.75"/>
+  </g>
+  <circle cx="7" cy="25" r="2.1" fill="#C084FC"/>
+  <circle cx="7.5" cy="19.5" r="1.5" fill="#38BDF8"/>
+  <circle cx="12.8" cy="24.6" r="1.5" fill="#60A5FA"/>
+  <circle cx="13.8" cy="18.2" r="1.9" fill="#E0F2FE"/>
+
+  <path d="M5.5 13L27 5.5L16.5 16L11.4 15.4Z" fill="url(#rp-fav-wt)"/>
+  <path d="M19.5 26.8L27 5.5L16.5 16L17.1 21.1Z" fill="url(#rp-fav-wb)"/>
+  <path d="M27 5.5L16.5 16" stroke="#F0F9FF" stroke-width="0.9" stroke-opacity="0.8" stroke-linecap="round"/>
+</svg>

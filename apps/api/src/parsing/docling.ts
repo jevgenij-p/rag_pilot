@@ -103,6 +103,9 @@ interface DoclingTask {
   failure?: { message?: string } | null;
 }
 
+/** Called after every status poll: time since submission and whether the task is still queued in Docling. */
+export type DoclingProgress = (elapsedMs: number, queued: boolean) => void;
+
 /** Pause between status polls. Docling Serve effectively ignores ?wait= and responds
  *  immediately — without a pause the client sends hundreds of requests per second. */
 const POLL_INTERVAL_MS = 2000;
@@ -119,7 +122,12 @@ async function doclingFetch(path: string, init?: RequestInit): Promise<Response>
  * one HTTP request open for the whole conversion, and fetch aborts it after 300 s without headers
  * ("fetch failed"), while OCR of a scan on CPU takes tens of minutes.
  */
-export async function parseWithDocling(filePath: string, fileName: string, fileType: FileType): Promise<ParsedDocument> {
+export async function parseWithDocling(
+  filePath: string,
+  fileName: string,
+  fileType: FileType,
+  onProgress?: DoclingProgress,
+): Promise<ParsedDocument> {
   const form = new FormData();
   form.append("files", new Blob([await readFile(filePath)]), fileName);
   form.append("to_formats", "json");
@@ -128,14 +136,16 @@ export async function parseWithDocling(filePath: string, fileName: string, fileT
   form.append("table_mode", DOCLING_OPTIONS.tableMode);
   for (const l of ocrLangs) form.append("ocr_lang", l);
 
+  const submitted = Date.now();
   let task = (await (await doclingFetch("/v1/convert/file/async", { method: "POST", body: form })).json()) as DoclingTask;
-  const deadline = Date.now() + config.DOCLING_TIMEOUT_MS;
+  const deadline = submitted + config.DOCLING_TIMEOUT_MS;
   while (task.task_status === "pending" || task.task_status === "started") {
     if (Date.now() > deadline) {
       throw new Error(`Docling: conversion did not finish within ${Math.round(config.DOCLING_TIMEOUT_MS / 60000)} min (DOCLING_TIMEOUT_MS)`);
     }
     await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
     task = (await (await doclingFetch(`/v1/status/poll/${task.task_id}`)).json()) as DoclingTask;
+    onProgress?.(Date.now() - submitted, task.task_status === "pending");
   }
   if (task.task_status !== "success" && task.task_status !== "partial_success") {
     const why = task.failure?.message ?? task.error_message ?? task.task_status;
