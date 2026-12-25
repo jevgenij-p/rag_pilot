@@ -35,6 +35,7 @@ scripts/      установка, бэкап/восстановление, пе�
 .claude/      Skills для Claude Code; CLAUDE.md — правила проекта
 docs/         документы проекта (Word), справочник параметров configuration.md
 docs/ui       скриншоты интерфейса
+docs/icons    логотипы и иконки (SVG), описание и примеры подключения — docs/icons/README.md
 ```
 
 ## Форматы
