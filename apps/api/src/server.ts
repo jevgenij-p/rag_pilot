@@ -1,11 +1,14 @@
 import multipart from "@fastify/multipart";
 import Fastify from "fastify";
 import { ZodError } from "zod";
+import { flushActivity, logEvent, startPruning } from "./activity.js";
+import { MSG } from "./activity-text.js";
 import { requireApiKey } from "./auth.js";
 import { config } from "./config.js";
 import { pool } from "./db.js";
 import { migrate } from "./migrate.js";
 import { teiHealthy } from "./rag/tei.js";
+import { activityRoutes } from "./routes/activity.js";
 import { chatRoutes } from "./routes/chat.js";
 import { documentRoutes } from "./routes/documents.js";
 import { settingsRoutes } from "./routes/settings.js";
@@ -36,13 +39,17 @@ app.get("/api/health", async () => {
 await app.register(documentRoutes);
 await app.register(chatRoutes);
 await app.register(settingsRoutes);
+await app.register(activityRoutes);
 
 await migrate();
 await app.listen({ host: config.API_HOST, port: config.API_PORT });
+startPruning();
+logEvent({ kind: "api_started", message: MSG.apiStarted(config.LLM_PROVIDER, config.LLM_MODEL) });
 
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.on(sig, async () => {
     await app.close();
+    await flushActivity();
     await pool.end();
     process.exit(0);
   });

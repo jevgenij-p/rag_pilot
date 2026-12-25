@@ -1,4 +1,4 @@
-import type { AnswerResult, Conversation, DocumentInfo, Health, SettingsResponse, Source, Stage, StoredMessage } from "./types";
+import type { ActivityLevel, ActivityResponse, AnswerResult, Conversation, DocumentInfo, Health, SettingsResponse, Source, Stage, StoredMessage } from "./types";
 
 const KEY = "rag.apiKey";
 export const getKey = () => localStorage.getItem(KEY);
@@ -53,6 +53,8 @@ export const api = {
   deleteConversation: (id: string) => req<void>(`/api/conversations/${id}`, { method: "DELETE" }),
   query: (question: string) => req<AnswerResult>("/api/query", json({ question })),
   settings: () => req<SettingsResponse>("/api/settings"),
+  activity: (limit: number, minLevel: ActivityLevel) =>
+    req<ActivityResponse>(`/api/activity?limit=${limit}&minLevel=${minLevel}`),
 };
 
 /** Opens the original in a new tab (the key is sent in a header, not in the URL). */

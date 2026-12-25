@@ -116,3 +116,40 @@ export interface SettingsResponse {
   };
   warnings: SettingsWarning[];
 }
+
+export type ActivityLevel = "info" | "warn" | "error";
+export type ActivitySource = "api" | "worker";
+
+/** Activity log entry: a user-readable message about what the system did (no question text or excerpts). */
+export interface ActivityEvent {
+  id: string;
+  createdAt: string;
+  level: ActivityLevel;
+  source: ActivitySource;
+  /** Machine-readable type, e.g. ingest_ready, chat_answered. */
+  kind: string;
+  message: string;
+  documentId: string | null;
+  conversationId: string | null;
+  params: Record<string, unknown>;
+}
+
+/** Indexing worker: heartbeat and current activity (null = idle). */
+export interface WorkerStatus {
+  workerId: string;
+  startedAt: string;
+  heartbeatAt: string;
+  activity: string | null;
+  documentId: string | null;
+  activityStartedAt: string | null;
+  /** Heartbeat within the last minute. */
+  alive: boolean;
+}
+
+/** GET /api/activity — newest events first. */
+export interface ActivityResponse {
+  /** Server clock, for elapsed times independent of the browser clock. */
+  serverTime: string;
+  workers: WorkerStatus[];
+  events: ActivityEvent[];
+}

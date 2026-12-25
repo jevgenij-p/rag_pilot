@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, clearKey, getKey } from "./api";
+import { ActivityView } from "./components/ActivityView";
 import { ChatView } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
 import { Login } from "./components/Login";
@@ -7,12 +8,13 @@ import { SettingsView } from "./components/SettingsView";
 import { Sidebar } from "./components/Sidebar";
 import type { Conversation, Health } from "./types";
 
-export type View = "chat" | "documents" | "settings";
+export type View = "chat" | "documents" | "activity" | "settings";
 
-/** Browser address: #/documents, #/settings or #/c/<conversation id> — links can be shared. */
+/** Browser address: #/documents, #/activity, #/settings or #/c/<conversation id> — links can be shared. */
 function readHash(): { view: View; id?: string } {
   const h = location.hash;
   if (h.startsWith("#/documents")) return { view: "documents" };
+  if (h.startsWith("#/activity")) return { view: "activity" };
   if (h.startsWith("#/settings")) return { view: "settings" };
   const m = /^#\/c\/([0-9a-f-]{36})/.exec(h);
   return { view: "chat", id: m?.[1] };
@@ -84,6 +86,13 @@ export function App() {
         />
       ) : view === "documents" ? (
         <DocumentsView />
+      ) : view === "activity" ? (
+        <ActivityView
+          onOpenConversation={(id) => {
+            setConversationId(id);
+            setView("chat");
+          }}
+        />
       ) : (
         <SettingsView />
       )}

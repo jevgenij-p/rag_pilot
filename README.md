@@ -28,7 +28,7 @@ SERVER=user@192.168.0.109 bash scripts/deploy-to-server.sh --with-data   # ча�
 ## Структура
 ```
 apps/api      API + worker индексации (Node.js, Fastify, TypeScript)
-apps/web      чат, управление документами, страница Settings (React, Vite)
+apps/web      чат, управление документами, страницы Activity и Settings (React, Vite)
 db/migrations схема PostgreSQL (pgvector + полнотекстовый индекс)
 eval/         тестовые вопросы и результаты оценки
 scripts/      установка, бэкап/восстановление, перенос на сервер, smoke-test
@@ -62,6 +62,7 @@ docs/ui       скриншоты интерфейса
 | POST | `/api/chat` | вопрос в диалоге, потоковый ответ (SSE) |
 | GET | `/api/conversations`, `/api/conversations/:id/messages` | история чата |
 | DELETE | `/api/conversations/:id` | удаление диалога |
+| GET | `/api/activity?limit=50&minLevel=info` | журнал активности (новые сверху, `limit` 1–200, `minLevel` `info`/`warn`/`error`) и состояние worker'а индексации: чем занят, когда последний раз отвечал |
 | GET | `/api/settings` | текущие настройки индексации и поиска (только чтение, без секретов), параметры TEI и Docling, предупреждения о несовместимых значениях |
 
 Пример:
