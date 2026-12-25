@@ -12,6 +12,7 @@ import { MSG, errorText } from "./activity-text.js";
 import { config } from "./config.js";
 import { pool } from "./db.js";
 import { ingestDocument } from "./ingest.js";
+import { pendingMigrations } from "./migrate.js";
 
 const MAX_ATTEMPTS = 3;
 let stopping = false;
@@ -69,7 +70,29 @@ async function runOnce(): Promise<boolean> {
   return true;
 }
 
+const SCHEMA_WAIT_MS = 2000;
+const SCHEMA_WAIT_LOG_MS = 30_000;
+
+/**
+ * Migrations are applied by the API on its startup. A worker started at the same time (pnpm dev,
+ * docker compose after an update) waits for them instead of failing on missing tables.
+ */
+async function waitForSchema(): Promise<void> {
+  let lastLog = 0;
+  while (!stopping) {
+    const pending = await pendingMigrations().catch((e: unknown) => [`(database not reachable: ${errorText(e)})`]);
+    if (!pending.length) return;
+    if (Date.now() - lastLog >= SCHEMA_WAIT_LOG_MS) {
+      console.log(`worker: waiting for the API to apply migrations: ${pending.join(", ")}`);
+      lastLog = Date.now();
+    }
+    await new Promise((r) => setTimeout(r, SCHEMA_WAIT_MS));
+  }
+}
+
 async function main() {
+  await waitForSchema();
+  if (stopping) return void (await pool.end());
   // Jobs stuck in running after a crash are returned to the queue
   const requeued = await pool.query("UPDATE jobs SET status='queued', updated_at=now() WHERE status='running'");
   await registerWorker();

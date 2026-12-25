@@ -116,7 +116,8 @@ services:
     environment: *app-env
     volumes: [storage:/data/storage]
     depends_on:
-      api: { condition: service_started }
+      # healthy = /api/health answers, i.e. the API has applied migrations (the worker also waits for them itself)
+      api: { condition: service_healthy }
 
   web:
     profiles: [app]
