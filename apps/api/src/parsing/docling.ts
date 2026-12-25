@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { config, ocrLangs } from "../config.js";
 import type { Block, FileType, Locator, ParsedDocument, TableRow } from "../types.js";
 
-/** Минимальное описание DoclingDocument (json_content), нужное для обхода. */
+/** Minimal DoclingDocument (json_content) shape needed for traversal. */
 interface Ref { $ref: string }
 interface Prov { page_no?: number }
 interface DocItem {
@@ -35,8 +35,8 @@ function resolve(doc: DoclingJson, ref: string): DocItem | undefined {
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
- * Обходит дерево DoclingDocument в порядке чтения и превращает его в блоки
- * с локаторами (страница, слайд, номер абзаца). Чистая функция — покрыта тестами.
+ * Walks the DoclingDocument tree in reading order and turns it into blocks
+ * with locators (page, slide, paragraph number). Pure function — covered by tests.
  */
 export function doclingToBlocks(doc: DoclingJson, fileType: FileType): ParsedDocument {
   const blocks: Block[] = [];
@@ -65,7 +65,7 @@ export function doclingToBlocks(doc: DoclingJson, fileType: FileType): ParsedDoc
           }));
           blocks.push({ kind: "table", header, rows: body, loc: pageLoc(item) });
         }
-        continue; // ячейки таблицы не обходим повторно
+        continue; // table cells are not visited again
       }
 
       const text = clean(item.text ?? "");
@@ -93,7 +93,7 @@ interface DoclingResponse {
   document?: { json_content?: DoclingJson };
 }
 
-/** Параметры конвертации Docling (показываются на странице Settings). */
+/** Docling conversion options (shown on the Settings page). */
 export const DOCLING_OPTIONS = { doOcr: true, tableMode: "accurate" } as const;
 
 interface DoclingTask {
@@ -103,8 +103,8 @@ interface DoclingTask {
   failure?: { message?: string } | null;
 }
 
-/** Пауза между опросами статуса. Параметр ?wait= Docling Serve фактически игнорирует и отвечает
- *  сразу — без паузы клиент шлёт сотни запросов в секунду. */
+/** Pause between status polls. Docling Serve effectively ignores ?wait= and responds
+ *  immediately — without a pause the client sends hundreds of requests per second. */
 const POLL_INTERVAL_MS = 2000;
 
 async function doclingFetch(path: string, init?: RequestInit): Promise<Response> {
@@ -114,10 +114,10 @@ async function doclingFetch(path: string, init?: RequestInit): Promise<Response>
 }
 
 /**
- * Отправляет файл в Docling Serve и возвращает блоки.
- * Асинхронный API (задача -> опрос статуса -> результат): синхронный /v1/convert/file держит
- * один HTTP-запрос на всё время конвертации, а fetch обрывает его через 300 с ожидания заголовков
- * («fetch failed»), тогда как OCR скана на CPU идёт десятки минут.
+ * Sends a file to Docling Serve and returns blocks.
+ * Async API (task -> status polling -> result): the synchronous /v1/convert/file keeps
+ * one HTTP request open for the whole conversion, and fetch aborts it after 300 s without headers
+ * ("fetch failed"), while OCR of a scan on CPU takes tens of minutes.
  */
 export async function parseWithDocling(filePath: string, fileName: string, fileType: FileType): Promise<ParsedDocument> {
   const form = new FormData();
@@ -132,18 +132,18 @@ export async function parseWithDocling(filePath: string, fileName: string, fileT
   const deadline = Date.now() + config.DOCLING_TIMEOUT_MS;
   while (task.task_status === "pending" || task.task_status === "started") {
     if (Date.now() > deadline) {
-      throw new Error(`Docling: конвертация не завершилась за ${Math.round(config.DOCLING_TIMEOUT_MS / 60000)} мин (DOCLING_TIMEOUT_MS)`);
+      throw new Error(`Docling: conversion did not finish within ${Math.round(config.DOCLING_TIMEOUT_MS / 60000)} min (DOCLING_TIMEOUT_MS)`);
     }
     await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
     task = (await (await doclingFetch(`/v1/status/poll/${task.task_id}`)).json()) as DoclingTask;
   }
   if (task.task_status !== "success" && task.task_status !== "partial_success") {
     const why = task.failure?.message ?? task.error_message ?? task.task_status;
-    throw new Error(`Docling не смог разобрать файл: ${why}`.slice(0, 500));
+    throw new Error(`Docling failed to parse the file: ${why}`.slice(0, 500));
   }
   const body = (await (await doclingFetch(`/v1/result/${task.task_id}`)).json()) as DoclingResponse;
   if (body.status === "failure" || !body.document?.json_content) {
-    throw new Error(`Docling не смог разобрать файл: ${JSON.stringify(body.errors ?? []).slice(0, 400)}`);
+    throw new Error(`Docling failed to parse the file: ${JSON.stringify(body.errors ?? []).slice(0, 400)}`);
   }
   return doclingToBlocks(body.document.json_content, fileType);
 }

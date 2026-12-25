@@ -8,7 +8,7 @@ interface Props {
   onCite: (n: number) => void;
 }
 
-/** Текст ответа: маркеры [n] превращаются в кликабельные ссылки на источники. */
+/** Answer text: [n] markers become clickable links to sources. */
 function AnswerText({ text, activeN, onCite, valid }: { text: string; activeN?: number; onCite: (n: number) => void; valid: Set<number> }) {
   const parts = text.split(/(\[\d+\])/g);
   return (

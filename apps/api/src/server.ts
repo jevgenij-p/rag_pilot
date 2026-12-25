@@ -25,7 +25,7 @@ app.setErrorHandler((err, req, reply) => {
   return reply.code(status).send({ error: status >= 500 ? "internal_error" : "request_error", message: err instanceof Error ? err.message : String(err) });
 });
 
-/** Проверка готовности всех зависимостей (без ключа: для мониторинга и docker healthcheck). */
+/** Readiness check of all dependencies (no key required: for monitoring and the docker healthcheck). */
 app.get("/api/health", async () => {
   const db = await pool.query("SELECT 1").then(() => true, () => false);
   const docling = await fetch(`${config.DOCLING_URL}/health`, { signal: AbortSignal.timeout(3000) }).then((r) => r.ok, () => false);

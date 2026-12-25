@@ -1,5 +1,5 @@
-// Мок API для разработки интерфейса без backend: node mock/mock-api.mjs (порт 8080).
-// Данные вымышлены. Для скриншотов: /api/__setkey?to=<hash> сохраняет ключ «mock» и открывает нужный экран.
+// Mock API for UI development without a backend: node mock/mock-api.mjs (port 8080).
+// The data is fictional. For screenshots: /api/__setkey?to=<hash> stores the key "mock" and opens the given screen.
 import http from "node:http";
 
 const CONV = "3b1f8c2e-0d6a-4c1e-9a77-5a2f1c9e4b10";
@@ -39,7 +39,7 @@ const defaults = {
   WORKER_POLL_MS: 2000, RETRIEVE_CANDIDATES: 40, RERANK_TOP_N: 6, MIN_RERANK_SCORE: 0.2, STRICT_CITATIONS: true, QUERY_REWRITE: true,
   LLM_PROVIDER: "anthropic", LLM_MODEL: "claude-opus-5-5", LLM_EFFORT: "low", LLM_MAX_TOKENS: 8000, OPENAI_BASE_URL_SET: false,
   DOCLING_DO_OCR: true, DOCLING_TABLE_MODE: "accurate", RRF_K: 60, FULLTEXT_CONFIG: "simple", TEI_TIMEOUT_MS: 120000 };
-// Предупреждение для демонстрации: кандидатов больше, чем принимает rerank за один запрос
+// Demo warning: more candidates than rerank accepts in one request
 const settings = {
   startedAt: "2026-12-06T09:00:00Z",
   values: { ...defaults, OCR_LANGS: "ru,en", RETRIEVE_CANDIDATES: 80 },

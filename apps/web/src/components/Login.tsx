@@ -12,7 +12,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
     setError("");
     setKey(key.trim());
     try {
-      await api.listConversations(); // проверка ключа
+      await api.listConversations(); // validates the key
       onLogin();
     } catch {
       clearKey();

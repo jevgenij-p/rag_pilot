@@ -22,7 +22,7 @@ async function write(name: string, fill: (ws: ExcelJS.Worksheet) => void): Promi
 }
 
 describe("parseSpreadsheet", () => {
-  it("обычная таблица: первая строка — шапка, строка с одной ячейкой внутри данных остаётся строкой", async () => {
+  it("plain table: first row is the header, a single-cell row inside data stays a row", async () => {
     const path = await write("plain.xlsx", (ws) => {
       ws.addRow(["Поставка", "Сумма", "Примечание"]);
       ws.addRow(["418", 12400, "срочно"]);
@@ -36,7 +36,7 @@ describe("parseSpreadsheet", () => {
     expect(t.kind === "table" && t.rows[0]!.loc).toEqual({ sheet: "Лист1", rowStart: 2, rowEnd: 2, cellRange: "A2:C2" });
   });
 
-  it("план: объединённое название -> абзац, блоки после пустых строк — отдельные таблицы со своей шапкой", async () => {
+  it("plan: merged title -> paragraph, blocks after blank rows are separate tables with their own header", async () => {
     const path = await write("plan.xlsx", (ws) => {
       ws.addRow(["План тренировок. Цикл 1"]);
       ws.mergeCells("A1:D1");
@@ -47,7 +47,7 @@ describe("parseSpreadsheet", () => {
       ws.addRow(["День 2", "Ноги", "29.09.2026", "22.12.2026"]);
       ws.addRow([1, "Приседания", "50(10,10)", "60(8,8)"]);
       ws.addRow([]);
-      ws.addRow([2, "Выпады", "30(10,10)", "35(8,8)"]); // пустая строка внутри данных
+      ws.addRow([2, "Выпады", "30(10,10)", "35(8,8)"]); // blank row inside data
     });
     const { blocks } = await parseSpreadsheet(path, "xlsx", "plan.xlsx");
     expect(blocks.map((b) => b.kind)).toEqual(["heading", "text", "table", "table"]);

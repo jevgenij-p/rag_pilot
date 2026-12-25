@@ -5,8 +5,8 @@ import { extractMarkers } from "../rag/citations.js";
 import type { GenerateInput, GenerateResult, LlmProvider } from "./types.js";
 
 /**
- * Любой OpenAI-совместимый Chat Completions API (OpenAI, OpenRouter, Mistral, vLLM и т. п.).
- * Ссылки — маркеры [n] в тексте, проверяемые на сервере.
+ * Any OpenAI-compatible Chat Completions API (OpenAI, OpenRouter, Mistral, vLLM, etc.).
+ * Citations are [n] markers in the text, verified on the server.
  */
 export class OpenAICompatibleProvider implements LlmProvider {
   readonly name = "openai";
@@ -20,7 +20,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     const stream = await this.client.chat.completions.create({
       model: config.LLM_MODEL,
       stream: true,
-      temperature: 0, // некоторые reasoning-модели не принимают temperature — уберите при ошибке 400
+      temperature: 0, // some reasoning models reject temperature — remove it on HTTP 400
       max_completion_tokens: config.LLM_MAX_TOKENS,
       messages: [
         { role: "system", content: GROUNDED_SYSTEM_PROMPT + CITATION_MARKERS_RULE },

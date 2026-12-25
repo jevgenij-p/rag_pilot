@@ -4,8 +4,8 @@ import { parseSpreadsheet } from "./spreadsheet.js";
 import { parseText } from "./text.js";
 
 /**
- * Маршрутизация парсеров по типу файла.
- * Новый формат добавляется здесь (см. skill rag-add-format).
+ * Parser routing by file type.
+ * New formats are added here (see skill rag-add-format).
  */
 export async function parseDocument(filePath: string, fileName: string, type: FileType): Promise<ParsedDocument> {
   switch (type) {

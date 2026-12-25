@@ -7,7 +7,7 @@ const BY_EXT: Record<string, FileType> = {
   png: "image", jpg: "image", jpeg: "image", tif: "image", tiff: "image", bmp: "image", webp: "image",
 };
 
-/** Двоичные форматы проверяются по сигнатуре файла, а не только по расширению. */
+/** Binary formats are checked by file signature, not only by extension. */
 const EXPECTED_MIME: Partial<Record<FileType, RegExp>> = {
   pdf: /^application\/pdf$/,
   docx: /^application\/(vnd\.openxmlformats-officedocument\.wordprocessingml\.document|zip)$/,
@@ -26,15 +26,15 @@ export function extOf(fileName: string): string {
 export async function detectFileType(filePath: string, fileName: string): Promise<{ type: FileType; mime?: string }> {
   const type = BY_EXT[extOf(fileName)];
   if (!type) {
-    throw new Error(`Формат не поддерживается: .${extOf(fileName)}. Поддерживаются: ${SUPPORTED_EXTENSIONS.join(", ")}`);
+    throw new Error(`Unsupported format: .${extOf(fileName)}. Supported: ${SUPPORTED_EXTENSIONS.join(", ")}`);
   }
   const sig = await fileTypeFromFile(filePath);
   const expected = EXPECTED_MIME[type];
   if (expected && (!sig || !expected.test(sig.mime))) {
-    throw new Error(`Содержимое файла не соответствует расширению .${extOf(fileName)}`);
+    throw new Error(`File content does not match the .${extOf(fileName)} extension`);
   }
   if (!expected && sig && !/^text\//.test(sig.mime) && !/xml|html/.test(sig.mime)) {
-    throw new Error(`Ожидался текстовый файл, обнаружен ${sig.mime}`);
+    throw new Error(`Expected a text file, detected ${sig.mime}`);
   }
   return { type, mime: sig?.mime };
 }

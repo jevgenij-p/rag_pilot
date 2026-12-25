@@ -1,7 +1,7 @@
 /**
- * Прогон тестового набора eval/questions.csv (разделитель «;»):
+ * Runs the test set eval/questions.csv (separator ";"):
  *   question;expected_file;has_answer
- * Результаты: eval/results-<время>.csv + сводные метрики и подсказка по порогу MIN_RERANK_SCORE.
+ * Output: eval/results-<time>.csv + summary metrics and a hint for the MIN_RERANK_SCORE threshold.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -52,12 +52,12 @@ async function main() {
   await writeFile(outFile, "\uFEFF" + out.join("\n"), "utf8");
   const med = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]!.toFixed(3) : "—");
   console.log(`
-Нужный документ найден:   ${pct(hit, withAns)}   (цель ≥ 80 %)
-Ложные отказы:            ${pct(falseRefusal, withAns)}   (цель ≤ 15 %)
-Честные отказы:           ${pct(correctRefusal, noAns)}   (цель ≥ 80 %)
-Среднее время ответа:     ${rows.length ? Math.round(latency / rows.length) : 0} мс
-Медиана top score: с ответом ${med(scoresPos)}, без ответа ${med(scoresNeg)} — порог MIN_RERANK_SCORE ставьте между ними.
-Результаты: ${outFile} — заполните столбец correct_manual (1/0).`);
+Expected document found: ${pct(hit, withAns)}   (target ≥ 80 %)
+False refusals:          ${pct(falseRefusal, withAns)}   (target ≤ 15 %)
+Correct refusals:        ${pct(correctRefusal, noAns)}   (target ≥ 80 %)
+Average answer time:     ${rows.length ? Math.round(latency / rows.length) : 0} ms
+Median top score: answerable ${med(scoresPos)}, unanswerable ${med(scoresNeg)} — set MIN_RERANK_SCORE between them.
+Results: ${outFile} — fill in the correct_manual column (1/0).`);
   await pool.end();
 }
 

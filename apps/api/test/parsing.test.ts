@@ -18,7 +18,7 @@ const doc: DoclingJson = {
 };
 
 describe("doclingToBlocks", () => {
-  it("обходит документ в порядке чтения, пропускает колонтитулы", () => {
+  it("walks the document in reading order, skips headers and footers", () => {
     const { blocks, pageCount } = doclingToBlocks(doc, "pdf");
     expect(pageCount).toBe(2);
     expect(blocks.map((b) => b.kind)).toEqual(["heading", "text", "text", "text", "table"]);
@@ -26,14 +26,14 @@ describe("doclingToBlocks", () => {
     const table = blocks[4];
     expect(table?.kind === "table" && table.rows[0]?.text).toBe("| 418 | 12 400 |");
   });
-  it("для PPTX пишет номер слайда", () => {
+  it("records the slide number for PPTX", () => {
     const { blocks } = doclingToBlocks(doc, "pptx");
     expect(blocks[1]?.loc).toMatchObject({ slide: 7 });
   });
 });
 
 describe("textToBlocks", () => {
-  it("Markdown: заголовки и абзацы с номерами строк", () => {
+  it("Markdown: headings and paragraphs with line numbers", () => {
     const { blocks } = textToBlocks("# Заголовок\n\nСтрока 1\nСтрока 2\n\n## Под\nТекст", true);
     expect(blocks).toEqual([
       { kind: "heading", text: "Заголовок", level: 1, loc: { line: 1 } },
@@ -45,7 +45,7 @@ describe("textToBlocks", () => {
 });
 
 describe("formatLocator", () => {
-  it("форматирует разные типы локаторов", () => {
+  it("formats different locator types", () => {
     expect(formatLocator({ page: 3, pageEnd: 4, section: "5.2" })).toBe("стр. 3–4, раздел «5.2»");
     expect(formatLocator({ sheet: "2026", rowStart: 12, rowEnd: 12, cellRange: "A12:F12" })).toBe("лист «2026», строка 12 (A12:F12)");
   });

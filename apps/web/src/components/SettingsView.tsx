@@ -3,7 +3,7 @@ import { api } from "../api";
 import { formatDuration } from "../locator";
 import type { SettingValue, SettingsResponse, SettingsWarning, TeiInfo } from "../types";
 
-/** Как изменить: env — в .env и перезапустить API и worker; reindex — плюс переиндексировать документы. */
+/** How to change: env — edit .env and restart the API and worker; reindex — additionally reindex documents. */
 type Applies = "env" | "reindex" | "code";
 interface Meta { key: string; label: string; effect: string; applies: Applies; unit?: "ms" }
 

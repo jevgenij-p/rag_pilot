@@ -1,9 +1,9 @@
 import { config } from "../config.js";
 
-/** Таймаут одного вызова TEI embed/rerank (мс). */
+/** Timeout of a single TEI embed/rerank call (ms). */
 export const TEI_TIMEOUT_MS = 120_000;
 
-/** Клиент Hugging Face Text Embeddings Inference: эмбеддинги BGE-M3. */
+/** Hugging Face Text Embeddings Inference client: BGE-M3 embeddings. */
 export async function embed(texts: string[]): Promise<number[][]> {
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += config.EMBED_BATCH) {
@@ -25,7 +25,7 @@ export interface RerankHit {
   score: number;
 }
 
-/** Клиент TEI /rerank: bge-reranker-v2-m3, оценка 0..1 (sigmoid). */
+/** TEI /rerank client: bge-reranker-v2-m3, score 0..1 (sigmoid). */
 export async function rerank(query: string, texts: string[]): Promise<RerankHit[]> {
   if (!texts.length) return [];
   const res = await fetch(`${config.RERANK_URL}/rerank`, {

@@ -24,20 +24,20 @@ function cellText(v: ExcelJS.CellValue): string {
   return String(v).trim();
 }
 
-/** Значение ячейки; у объединённой — только в главной ячейке (ExcelJS копирует его во все). */
+/** Cell value; for a merged range only in the master cell (ExcelJS copies it into every cell). */
 function ownText(cell: ExcelJS.Cell): string {
   return cell.isMerged && cell.master !== cell ? "" : cellText(cell.value);
 }
 
 /**
- * Каждая строка листа -> текст «Заголовок: значение; ...» с точным локатором
- * (лист, номер строки, диапазон ячеек). Подходит для XLSX и CSV.
+ * Each sheet row -> text "Header: value; ..." with an exact locator
+ * (sheet, row number, cell range). Works for XLSX and CSV.
  *
- * Лист может состоять из нескольких блоков (типично для планов и отчётов):
- * - строка с одной заполненной ячейкой до первой шапки, после пустой строки или объединённая
- *   (название, пояснение) -> абзац текста; внутри таблицы такая строка остаётся строкой данных;
- * - после пустой строки или такого абзаца первая строка без числовых ячеек открывает новую таблицу
- *   со своей шапкой; строка с числами продолжает прежнюю таблицу (пустая строка внутри данных).
+ * A sheet may consist of several blocks (typical for plans and reports):
+ * - a row with a single filled cell before the first header, after a blank row, or a merged one
+ *   (title, note) -> a text paragraph; inside a table such a row stays a data row;
+ * - after a blank row or such a paragraph, the first row without numeric cells starts a new table
+ *   with its own header; a row with numbers continues the previous table (blank row inside data).
  */
 export async function parseSpreadsheet(filePath: string, kind: "xlsx" | "csv", fileName: string): Promise<ParsedDocument> {
   const wb = new ExcelJS.Workbook();
@@ -52,7 +52,7 @@ export async function parseSpreadsheet(filePath: string, kind: "xlsx" | "csv", f
     let rows: TableRow[] = [];
     let lastCol = 1;
     let prevRowNo = 0;
-    let gap = true; // перед первой строкой листа — как после пустой
+    let gap = true; // before the first row of a sheet — as if after a blank row
 
     const flush = () => {
       if (header && rows.length) sheetBlocks.push({ kind: "table", header: `Столбцы: ${header.join(" | ")}`, rows, loc: { sheet } });
@@ -72,7 +72,7 @@ export async function parseSpreadsheet(filePath: string, kind: "xlsx" | "csv", f
 
       const single = cells.find((c, i) => values[i]);
       if (filled.length === 1 && (!header || gap || single?.isMerged)) {
-        // Название или пояснение поверх таблицы, а не её шапка.
+        // A title or note above a table, not its header.
         flush();
         sheetBlocks.push({ kind: "text", text: filled[0]!, loc: { sheet, rowStart: rowNo, rowEnd: rowNo, cellRange: range } });
         gap = true;
@@ -81,7 +81,7 @@ export async function parseSpreadsheet(filePath: string, kind: "xlsx" | "csv", f
       const hasNumbers = cells.some((c) => typeof c.value === "number");
       if (!header || (gap && !hasNumbers)) {
         flush();
-        // Без пустых ячеек в конце (часто просто отформатированы), пропуски внутри — буквой столбца.
+        // Drop trailing empty cells (often just formatted); gaps inside get the column letter.
         const width = values.findLastIndex(Boolean) + 1;
         header = values.slice(0, width).map((h, i) => h || colLetter(i + 1));
         lastCol = header.length;

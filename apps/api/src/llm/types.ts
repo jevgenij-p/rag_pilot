@@ -24,7 +24,7 @@ export interface GenerateResult {
   model: string;
 }
 
-/** Адаптер внешней LLM. Реализации: Anthropic Claude, OpenAI-совместимый API. */
+/** External LLM adapter. Implementations: Anthropic Claude, OpenAI-compatible API. */
 export interface LlmProvider {
   readonly name: string;
   generate(input: GenerateInput): Promise<GenerateResult>;

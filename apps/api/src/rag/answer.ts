@@ -14,9 +14,9 @@ export type AnswerEvent =
   | { type: "done"; result: AnswerResult };
 
 /**
- * Конвейер ответа (Advanced RAG + элементы Corrective RAG):
- * переписывание запроса -> гибридный поиск -> reranking -> порог -> генерация с цитатами
- * -> проверка ссылок -> ответ или честное «не найдено».
+ * Answer pipeline (Advanced RAG + elements of Corrective RAG):
+ * query rewrite -> hybrid search -> reranking -> threshold -> generation with citations
+ * -> citation check -> answer or an honest "not found".
  */
 export async function answer(
   question: string,
@@ -31,7 +31,7 @@ export async function answer(
     return result;
   };
 
-  // 1. Самостоятельный поисковый запрос с учётом истории диалога
+  // 1. Standalone search query that takes the conversation history into account
   let searchQuery = question;
   if (history.length && config.QUERY_REWRITE) {
     onEvent({ type: "stage", stage: "rewrite" });
@@ -40,11 +40,11 @@ export async function answer(
       const q = await llm.complete(REWRITE_SYSTEM_PROMPT, `${convo}\nuser: ${question}`);
       if (q && q.length < 500) searchQuery = q;
     } catch {
-      /* при сбое ищем по исходному вопросу */
+      /* on failure, search with the original question */
     }
   }
 
-  // 2. Поиск: пусто после порога -> «не найдено» без вызова LLM
+  // 2. Retrieval: empty after the threshold -> "not found" without calling the LLM
   onEvent({ type: "stage", stage: "search" });
   const { sources, topScore } = await retrieve(searchQuery);
   const notFound = () =>
@@ -52,7 +52,7 @@ export async function answer(
   if (!sources.length) return notFound();
   onEvent({ type: "sources", sources });
 
-  // 3. Генерация только по найденным фрагментам
+  // 3. Generation only from the retrieved excerpts
   onEvent({ type: "stage", stage: "generate" });
   const filter = new SentinelFilter(NOT_FOUND_TOKEN, (text) => onEvent({ type: "delta", text }));
   const gen = await llm.generate({
@@ -64,7 +64,7 @@ export async function answer(
   filter.end();
   if (filter.matched || gen.text.trim() === NOT_FOUND_TOKEN) return notFound();
 
-  // 4. Проверка ссылок: только существующие источники; без ссылок — отказ (STRICT_CITATIONS)
+  // 4. Citation check: only existing sources; no citations means refusal (STRICT_CITATIONS)
   const { text, used } = sanitizeAnswer(gen.text, sources.length);
   const byN = new Map<number, Citation>();
   for (const c of gen.citations) {

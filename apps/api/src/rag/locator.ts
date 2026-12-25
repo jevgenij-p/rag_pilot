@@ -2,7 +2,7 @@ import type { Locator } from "../types.js";
 
 const range = (a?: number, b?: number) => (a === undefined ? "" : b && b !== a ? `${a}–${b}` : `${a}`);
 
-/** Человекочитаемый локатор: «стр. 3–4», «слайд 5», «лист «2026», строки 12–20 (A12:F20)». */
+/** Human-readable locator passed to the LLM: "стр. 3–4", "слайд 5", "лист «2026», строки 12–20 (A12:F20)". */
 export function formatLocator(l: Locator): string {
   const parts: string[] = [];
   if (l.page !== undefined) parts.push(`стр. ${range(l.page, l.pageEnd)}`);

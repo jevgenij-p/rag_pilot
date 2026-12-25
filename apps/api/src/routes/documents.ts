@@ -45,7 +45,7 @@ async function registerUpload(tmp: string, fileName: string) {
 }
 
 export async function documentRoutes(app: FastifyInstance) {
-  /** Загрузка одного или нескольких файлов (multipart, поле files). Индексация — асинхронно в worker. */
+  /** Upload of one or more files (multipart, field files). Indexing runs asynchronously in the worker. */
   app.post("/api/documents", async (req, reply) => {
     const tmpDir = path.join(storageRoot, "_tmp");
     await mkdir(tmpDir, { recursive: true });
@@ -55,7 +55,7 @@ export async function documentRoutes(app: FastifyInstance) {
       const fileName = part.filename;
       try {
         await pipeline(part.file, createWriteStream(tmp));
-        if (part.file.truncated) throw new Error(`Файл больше ${config.MAX_UPLOAD_MB} МБ`);
+        if (part.file.truncated) throw new Error(`File is larger than ${config.MAX_UPLOAD_MB} MB`);
         items.push({ fileName, ...(await registerUpload(tmp, fileName)) });
       } catch (e) {
         await rm(tmp, { force: true });
@@ -79,7 +79,7 @@ export async function documentRoutes(app: FastifyInstance) {
     return rows[0] ?? reply.code(404).send({ error: "not_found" });
   });
 
-  /** Оригинал файла — открывается по ссылке из ответа. */
+  /** Original file — opened from a link in an answer. */
   app.get("/api/documents/:id/file", async (req, reply) => {
     const { id } = IdParam.parse(req.params);
     const { rows } = await pool.query<{ file_name: string; mime: string | null; storage_path: string }>(
@@ -116,12 +116,12 @@ export async function documentRoutes(app: FastifyInstance) {
   app.post("/api/documents/:id/reindex", async (req, reply) => {
     const { id } = IdParam.parse(req.params);
     const res = await pool.query("UPDATE documents SET status='queued', error=NULL, updated_at=now() WHERE id=$1 AND status IN ('ready','failed') RETURNING id", [id]);
-    if (!res.rowCount) return reply.code(409).send({ error: "conflict", message: "Документ не готов к переиндексации" });
+    if (!res.rowCount) return reply.code(409).send({ error: "conflict", message: "Document is not ready for reindexing" });
     await pool.query("INSERT INTO jobs(kind, document_id) VALUES ('ingest', $1)", [id]);
     return reply.code(202).send({ id, status: "queued" });
   });
 
-  /** Удаление: оригинал, чанки и задачи удаляются; запись остаётся со статусом deleted (аудит). */
+  /** Deletion: the original, chunks and jobs are removed; the record stays with status deleted (audit). */
   app.delete("/api/documents/:id", async (req, reply) => {
     const { id } = IdParam.parse(req.params);
     await withTx(async (c) => {

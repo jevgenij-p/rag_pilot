@@ -18,5 +18,5 @@ export async function withTx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T
   }
 }
 
-/** pgvector принимает вектор в текстовом виде "[0.1,0.2,...]". */
+/** pgvector accepts a vector in text form "[0.1,0.2,...]". */
 export const toVector = (v: number[]): string => `[${v.join(",")}]`;

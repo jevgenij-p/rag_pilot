@@ -1,6 +1,6 @@
 import type { Block, Chunk, Locator } from "../types.js";
 
-/** Грубая оценка токенов для многоязычного текста (XLM-R/BGE-M3 ≈ 3–4 символа на токен). */
+/** Rough token estimate for multilingual text (XLM-R/BGE-M3 ≈ 3–4 characters per token). */
 export const approxTokens = (s: string): number => Math.ceil(s.length / 3.5);
 
 interface Part {
@@ -17,7 +17,7 @@ const RANGE_PAIRS: [keyof Locator, keyof Locator][] = [
   ["rowStart", "rowEnd"],
 ];
 
-/** Объединяет локаторы частей чанка: «стр. 3–5», «строки 12–40» и т. п. */
+/** Merges the locators of a chunk's parts into ranges: pages 3–5, rows 12–40, etc. */
 export function mergeLocators(locs: Locator[], section?: string): Locator {
   const out: Locator = {};
   for (const [a, b] of RANGE_PAIRS) {
@@ -42,7 +42,7 @@ export function mergeLocators(locs: Locator[], section?: string): Locator {
   return out;
 }
 
-/** Делит слишком длинный абзац по предложениям, а при необходимости — по символам. */
+/** Splits an overly long paragraph by sentences and, if needed, by characters. */
 export function splitLong(text: string, maxTokens: number): string[] {
   const maxChars = Math.floor(maxTokens * 3.5);
   const sentences = text.split(/(?<=[.!?。！？])\s+/);
@@ -69,11 +69,11 @@ export interface ChunkOptions {
 }
 
 /**
- * Структурный чанкинг:
- * - граница чанка на каждом заголовке (раздел не смешивается с соседним);
- * - абзацы накапливаются до maxTokens, с перекрытием overlapTokens внутри раздела;
- * - таблицы режутся по строкам, шапка повторяется в каждом чанке;
- * - у чанка есть контекстный заголовок «[файл] Раздел > Подраздел».
+ * Structural chunking:
+ * - a chunk boundary at every heading (sections are never mixed);
+ * - paragraphs accumulate up to maxTokens, with overlapTokens overlap within a section;
+ * - tables are split by rows, the header is repeated in every chunk;
+ * - each chunk has a context header "[file] Section > Subsection".
  */
 export function chunkBlocks(blocks: Block[], fileName: string, opts: ChunkOptions): Chunk[] {
   const chunks: Chunk[] = [];

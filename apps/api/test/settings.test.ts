@@ -19,7 +19,7 @@ const tei = (over: Partial<TeiInfo> = {}): TeiInfo => ({
 const ok: SettingsResponse["services"] = { embed: tei({ max_client_batch_size: 32, max_input_length: 4096 }), rerank: tei(), docling: null, hnswEfSearch: 40 };
 
 describe("settings", () => {
-  it("не отдаёт секреты: ни ключи, ни DATABASE_URL, ни адрес OpenAI-совместимого API", () => {
+  it("does not expose secrets: no keys, DATABASE_URL or OpenAI-compatible API URL", () => {
     const values = settingValues(cfg());
     const json = JSON.stringify(values);
     for (const s of Object.values(SECRETS)) expect(json).not.toContain(s);
@@ -29,18 +29,18 @@ describe("settings", () => {
     expect(values.OPENAI_BASE_URL_SET).toBe(true);
   });
 
-  it("значения по умолчанию берутся из схемы, константы кода — как в коде", () => {
+  it("defaults come from the schema, code constants match the code", () => {
     const d = settingDefaults();
     expect(d).toMatchObject({ RETRIEVE_CANDIDATES: 40, RERANK_TOP_N: 6, MIN_RERANK_SCORE: 0.2, CHUNK_MAX_TOKENS: 450, OPENAI_BASE_URL_SET: false });
     expect(d).toMatchObject({ RRF_K: 60, FULLTEXT_CONFIG: "simple", DOCLING_TABLE_MODE: "accurate", DOCLING_DO_OCR: true, TEI_TIMEOUT_MS: 120000 });
     expect(settingValues(cfg({ RETRIEVE_CANDIDATES: "12" })).RETRIEVE_CANDIDATES).toBe(12);
   });
 
-  it("без конфликтов — без предупреждений", () => {
+  it("no conflicts, no warnings", () => {
     expect(settingsWarnings(cfg({ RETRIEVE_CANDIDATES: "12" }), ok)).toEqual([]);
   });
 
-  it("находит несовместимые сочетания", () => {
+  it("detects incompatible combinations", () => {
     const codes = (over: Record<string, string>, services = ok) => settingsWarnings(cfg(over), services).map((w) => w.code);
     expect(codes({ RETRIEVE_CANDIDATES: "80" })).toEqual(expect.arrayContaining(["rerank_client_batch", "hnsw_ef_search"]));
     expect(codes({ RETRIEVE_CANDIDATES: "40" }, { ...ok, rerank: tei({ max_client_batch_size: 32 }) })).toEqual(["rerank_client_batch"]);
@@ -51,7 +51,7 @@ describe("settings", () => {
     expect(settingsWarnings(cfg({ RETRIEVE_CANDIDATES: "80" }), ok)[0]).toMatchObject({ key: "RETRIEVE_CANDIDATES", value: 80, limit: 64 });
   });
 
-  it("недоступный сервис не даёт ложных предупреждений", () => {
+  it("an unavailable service causes no false warnings", () => {
     const down = { embed: null, rerank: null, docling: null, hnswEfSearch: null };
     expect(settingsWarnings(cfg({ RETRIEVE_CANDIDATES: "80" }), down)).toEqual([]);
   });

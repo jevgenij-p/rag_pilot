@@ -4,17 +4,17 @@ import type { Citation } from "../types.js";
 import { GROUNDED_SYSTEM_PROMPT } from "../rag/prompts.js";
 import type { GenerateInput, GenerateResult, LlmProvider } from "./types.js";
 
-/** Модели, для которых доступен серверный fallback при отказе (refusal). */
+/** Models that support the server-side fallback on refusal. */
 const FALLBACK_MODELS = new Set(["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"]);
 
 /**
- * Claude через Messages API со встроенным Citations API:
- * каждый источник передаётся отдельным document-блоком, а модель возвращает
- * цитаты с document_index — так ссылка привязана к конкретному чанку, а не к тексту маркера.
+ * Claude via the Messages API with the built-in Citations API:
+ * each source is sent as a separate document block, and the model returns
+ * citations with document_index — so a citation is bound to a specific chunk, not to marker text.
  */
 export class AnthropicProvider implements LlmProvider {
   readonly name = "anthropic";
-  // Ключ: ANTHROPIC_API_KEY из .env, либо профиль `ant auth login`.
+  // Key: ANTHROPIC_API_KEY from .env, or the `ant auth login` profile.
   private readonly client = new Anthropic(config.ANTHROPIC_API_KEY ? { apiKey: config.ANTHROPIC_API_KEY } : {});
 
   async generate(input: GenerateInput): Promise<GenerateResult> {
@@ -69,7 +69,7 @@ export class AnthropicProvider implements LlmProvider {
       }
     }
     const final = await stream.finalMessage();
-    if (final.stop_reason === "refusal") throw new Error("LLM отказалась отвечать на запрос (refusal)");
+    if (final.stop_reason === "refusal") throw new Error("The LLM refused to answer the request (refusal)");
     return { text, citations, model: final.model };
   }
 
