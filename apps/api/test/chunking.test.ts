@@ -20,6 +20,19 @@ describe("chunkBlocks", () => {
     expect(ch[1]!.locator).toMatchObject({ page: 2, paragraph: 2, section: "2. Ответственность > 2.1. Неустойка" });
   });
 
+  it("starts a new chunk at every slide", () => {
+    const blocks: Block[] = [
+      { kind: "text", text: "Слайд пять, конец.", loc: { slide: 5, paragraph: 1 } },
+      { kind: "text", text: "ПРАВИЛА РЕРАНКИНГА", loc: { slide: 6, paragraph: 2 } },
+      { kind: "text", text: "- Правило 1.", loc: { slide: 6, paragraph: 3 } },
+      { kind: "text", text: "Слайд семь.", loc: { slide: 7, paragraph: 4 } },
+    ];
+    const ch = chunkBlocks(blocks, "deck.pptx", { maxTokens: 200, overlapTokens: 10 });
+    expect(ch.map((c) => c.locator.slide)).toEqual([5, 6, 7]);
+    expect(ch[1]!.text).toBe("ПРАВИЛА РЕРАНКИНГА\n- Правило 1.");
+    expect(ch[1]!.locator.slideEnd).toBeUndefined();
+  });
+
   it("respects the token limit and overlaps", () => {
     const blocks: Block[] = Array.from({ length: 6 }, (_, i) => ({
       kind: "text" as const,

@@ -71,6 +71,8 @@ export interface ChunkOptions {
 /**
  * Structural chunking:
  * - a chunk boundary at every heading (sections are never mixed);
+ * - a chunk boundary at every new slide (a slide is a self-contained unit: mixing the end of one
+ *   slide with the start of the next splits its blocks and dilutes the reranker score);
  * - paragraphs accumulate up to maxTokens, with overlapTokens overlap within a section;
  * - tables are split by rows, the header is repeated in every chunk;
  * - each chunk has a context header "[file] Section > Subsection".
@@ -113,8 +115,13 @@ export function chunkBlocks(blocks: Block[], fileName: string, opts: ChunkOption
     parts = tail.length === parts.length ? [] : tail;
   };
   const partsTokens = () => parts.reduce((s, p) => s + p.tokens, 0);
+  let slide: number | undefined;
 
   for (const b of blocks) {
+    if (b.loc.slide !== undefined && b.loc.slide !== slide) {
+      if (slide !== undefined) flush(false);
+      slide = b.loc.slide;
+    }
     if (b.kind === "heading") {
       flush(false);
       path = path.slice(0, b.level);
