@@ -111,7 +111,13 @@ export type DoclingProgress = (elapsedMs: number, queued: boolean) => void;
 const POLL_INTERVAL_MS = 2000;
 
 async function doclingFetch(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`${config.DOCLING_URL}${path}`, init);
+  let res: Response;
+  try {
+    res = await fetch(`${config.DOCLING_URL}${path}`, init);
+  } catch (e) {
+    // Network-level failure ("fetch failed"): the container is stopped, restarting or was killed for lack of memory
+    throw new Error(`Docling is not reachable (${e instanceof Error ? e.message : String(e)}); is the container running?`);
+  }
   if (!res.ok) throw new Error(`Docling: HTTP ${res.status} ${await res.text().catch(() => "")}`.slice(0, 500));
   return res;
 }

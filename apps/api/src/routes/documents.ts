@@ -17,6 +17,7 @@ const DOC_COLUMNS =
 const IdParam = z.object({ id: z.string().uuid() });
 
 async function registerUpload(tmp: string, fileName: string) {
+  if ((await stat(tmp)).size === 0) throw new Error("File is empty");
   const { type, mime } = await detectFileType(tmp, fileName);
   const sha = await sha256File(tmp);
   const size = (await stat(tmp)).size;
@@ -52,7 +53,11 @@ export async function documentRoutes(app: FastifyInstance) {
     const tmpDir = path.join(storageRoot, "_tmp");
     await mkdir(tmpDir, { recursive: true });
     const items: unknown[] = [];
-    for await (const part of req.files({ limits: { fileSize: config.MAX_UPLOAD_MB * 1024 * 1024 } })) {
+    for await (const part of req.files({
+      limits: { fileSize: config.MAX_UPLOAD_MB * 1024 * 1024 },
+      // Report an oversized file as this file's error (below), not as a request-wide HTTP 413
+      throwFileSizeLimit: false,
+    })) {
       const tmp = path.join(tmpDir, randomUUID());
       const fileName = part.filename;
       try {
