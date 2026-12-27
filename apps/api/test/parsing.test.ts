@@ -42,6 +42,13 @@ describe("textToBlocks", () => {
       { kind: "text", text: "Текст", loc: { line: 7, lineEnd: 7 } },
     ]);
   });
+
+  it("TXT: a long paragraph without blank lines keeps the number of each line", () => {
+    const log = Array.from({ length: 60 }, (_, i) => `Строка журнала ${i + 1}: обычная запись без особых событий.`).join("\n");
+    const { blocks } = textToBlocks(log, false);
+    expect(blocks).toHaveLength(60);
+    expect(blocks[36]).toEqual({ kind: "text", text: "Строка журнала 37: обычная запись без особых событий.", loc: { line: 37 } });
+  });
 });
 
 describe("formatLocator", () => {

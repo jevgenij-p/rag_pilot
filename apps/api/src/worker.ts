@@ -11,7 +11,7 @@ import {
 import { MSG, errorText } from "./activity-text.js";
 import { config } from "./config.js";
 import { pool } from "./db.js";
-import { ingestDocument } from "./ingest.js";
+import { PermanentIngestError, ingestDocument } from "./ingest.js";
 import { pendingMigrations } from "./migrate.js";
 
 const MAX_ATTEMPTS = 3;
@@ -47,7 +47,7 @@ async function runOnce(): Promise<boolean> {
     await pool.query("UPDATE jobs SET status='done', updated_at=now() WHERE id=$1", [job.id]);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (job.attempts < MAX_ATTEMPTS) {
+    if (job.attempts < MAX_ATTEMPTS && !(e instanceof PermanentIngestError)) {
       logEvent({
         ...ev,
         level: "warn",

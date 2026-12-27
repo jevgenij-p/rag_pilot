@@ -1,5 +1,10 @@
 import { readFile } from "node:fs/promises";
+import { approxTokens } from "../rag/chunking.js";
 import type { Block, ParsedDocument } from "../types.js";
+
+/** A paragraph longer than this is emitted line by line, so that a chunk cut from it
+ *  points at its own lines, not at the whole paragraph (logs, files without blank lines). */
+const LINE_SPLIT_TOKENS = 100;
 
 /** TXT and Markdown: paragraphs split by blank lines, Markdown headings as sections. */
 export function textToBlocks(content: string, markdown: boolean): ParsedDocument {
@@ -9,7 +14,11 @@ export function textToBlocks(content: string, markdown: boolean): ParsedDocument
   let start = 1;
   const flush = (endLine: number) => {
     const text = buf.join("\n").trim();
-    if (text) blocks.push({ kind: "text", text, loc: { line: start, lineEnd: endLine } });
+    if (text && buf.length > 1 && approxTokens(text) > LINE_SPLIT_TOKENS) {
+      buf.forEach((l, i) => {
+        if (l.trim()) blocks.push({ kind: "text", text: l.trim(), loc: { line: start + i } });
+      });
+    } else if (text) blocks.push({ kind: "text", text, loc: { line: start, lineEnd: endLine } });
     buf = [];
   };
   lines.forEach((line, i) => {

@@ -9,6 +9,9 @@ import { embed } from "./rag/tei.js";
 import { absPath } from "./storage.js";
 import type { FileType } from "./types.js";
 
+/** An error that retrying cannot fix (the file itself has no usable content): the job fails at once. */
+export class PermanentIngestError extends Error {}
+
 interface DocRow {
   id: string;
   doc_key: string;
@@ -51,7 +54,7 @@ export async function ingestDocument(documentId: string): Promise<boolean> {
     overlapTokens: config.CHUNK_OVERLAP_TOKENS,
   });
   if (!chunks.length) {
-    throw new Error("No text found in the document (possibly an empty file or a scan without recognizable text)");
+    throw new PermanentIngestError("No text found in the document (possibly an empty file or a scan without recognizable text)");
   }
   const parseMs = Date.now() - t0;
   logEvent({
