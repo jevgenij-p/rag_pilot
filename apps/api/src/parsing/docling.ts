@@ -10,6 +10,8 @@ interface DocItem {
   label?: string;
   text?: string;
   level?: number;
+  /** "furniture": page headers/footers, e.g. DOCX headers and footers, which come with the plain "text" label */
+  content_layer?: string;
   prov?: Prov[];
   children?: Ref[];
   data?: { grid?: { text?: string }[][] };
@@ -52,7 +54,7 @@ export function doclingToBlocks(doc: DoclingJson, fileType: FileType): ParsedDoc
       const item = resolve(doc, r.$ref);
       if (!item) continue;
       const label = item.label ?? "";
-      if (SKIP.has(label)) continue;
+      if (SKIP.has(label) || item.content_layer === "furniture") continue;
 
       if (r.$ref.startsWith("#/tables/")) {
         const grid = item.data?.grid ?? [];

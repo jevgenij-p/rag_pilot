@@ -26,6 +26,19 @@ describe("doclingToBlocks", () => {
     const table = blocks[4];
     expect(table?.kind === "table" && table.rows[0]?.text).toBe("| 418 | 12 400 |");
   });
+  it("skips the furniture layer (DOCX headers and footers)", () => {
+    const doc: DoclingJson = {
+      body: { children: [{ $ref: "#/texts/0" }, { $ref: "#/groups/0" }] },
+      texts: [
+        { label: "text", text: "Основной текст." },
+        { label: "text", text: "Стр. 1", content_layer: "furniture" },
+      ],
+      groups: [{ label: "section", content_layer: "furniture", children: [{ $ref: "#/texts/1" }] }],
+    } as DoclingJson;
+    const { blocks } = doclingToBlocks(doc, "docx");
+    expect(blocks.map((b) => b.kind === "text" && b.text)).toEqual(["Основной текст."]);
+  });
+
   it("records the slide number for PPTX", () => {
     const { blocks } = doclingToBlocks(doc, "pptx");
     expect(blocks[1]?.loc).toMatchObject({ slide: 7 });
